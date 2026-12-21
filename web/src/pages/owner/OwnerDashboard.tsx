@@ -48,7 +48,7 @@ export function OwnerDashboard() {
         {myPets
           .filter((p) => p.image_url?.startsWith('https://petopia-sandy.vercel.app/showcase/'))
           .map((p) => (
-            <Link to="/owner/care" key={p.id} className="panel flow">
+            <Link to={'/owner/care?pet=' + p.id} key={p.id} className="panel flow">
               <img src={p.image_url!} alt={p.name} className="size-20 rounded-2xl object-cover" />
               <div>
                 <h2 className="font-bold text-xl">{p.name}</h2>

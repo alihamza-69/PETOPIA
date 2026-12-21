@@ -307,7 +307,10 @@ export function MarketplacePage() {
                   )}
                 </Link>
                 <div className="flex flex-1 flex-col p-4">
-                  <p className="mb-2 text-xs font-semibold text-slate-500">{product.vendor_profiles?.business_name} {product.pack_grams ? ' · '+product.pack_grams+' g' : ''}</p>
+                  <p className="mb-2 text-xs font-semibold text-slate-500">
+                    {product.vendor_profiles?.business_name}{' '}
+                    {product.pack_grams ? ' · ' + product.pack_grams + ' g' : ''}
+                  </p>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-blue-600">
                       {product.categories?.name ?? 'Category'}
@@ -385,6 +388,7 @@ export function MarketplacePage() {
 }
 
 export function ProductDetailsPage() {
+  const [preview, setPreview] = useState('')
   const { id } = useParams<{ id: string }>()
   const { profile } = useAuth()
   const { addToCart, items } = useCart()
@@ -400,6 +404,7 @@ export function ProductDetailsPage() {
     setLoading(true)
     setError(null)
     setProduct(null)
+    setPreview('')
     setAdded(false)
     setQuantity(1)
     fetchProductById(id)
@@ -453,18 +458,42 @@ export function ProductDetailsPage() {
         <div>
           <div className="aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
             {product.image_url ? (
-              <img src={product.image_url} alt={product.name} className="h-full w-full object-contain" />
+              <img
+                src={preview || product.image_url}
+                alt={product.name}
+                className="h-full w-full object-contain"
+              />
             ) : (
               <ProductImagePlaceholder name={product.name} />
             )}
           </div>
 
           <div className="flow mt-3">
-            {product.gallery?.map((url) => (
-              <a key={url} href={url} target="_blank" rel="noreferrer">
-                <img className="size-20 object-cover rounded-xl" src={url} alt="Product gallery" />
+            {product.gallery?.length
+              ? [product.image_url, ...product.gallery].map(
+                  (url, i) =>
+                    url && (
+                      <button
+                        key={url}
+                        type="button"
+                        onClick={() => setPreview(url)}
+                        className="rounded-xl ring-offset-2 aria-pressed:ring-2 ring-blue-600"
+                        aria-pressed={(preview || product.image_url) === url}
+                      >
+                        <img
+                          className="size-20 object-contain rounded-xl"
+                          src={url}
+                          alt={i ? 'View gallery image ' + i : 'View package'}
+                        />
+                      </button>
+                    ),
+                )
+              : null}
+            {preview && (
+              <a className="text-sm underline" target="_blank" rel="noreferrer" href={preview}>
+                Open full size
               </a>
-            ))}
+            )}
           </div>
           <Reviews product={product} key={product.id} />
         </div>

@@ -1,4 +1,4 @@
-import {hybridScore,preferenceScore,speciesMatch} from './ranking.ts'
+import {textSimilarities,hybridScore,preferenceScore,speciesMatch} from './ranking.ts'
 import { createClient } from "@supabase/supabase-js";
 
 const CORS_HEADERS = {
@@ -240,6 +240,7 @@ Deno.serve(async (req: Request) => {
   const catalog = ((products ?? []) as unknown as ProductRow[]).filter((product) => {
     const label = `${product.categories?.name ?? ""} ${product.name}`;
     if(product.expires_on&&product.expires_on<today)return false
+    if(pet.age>=1 && /\b(kitten|puppy)\b/i.test(product.name))return false
     const matches=speciesMatch(pet.species,product.species,label)
     const { warnings, ingredientsUnknown } = checkAllergyConflicts(allergyTokens, product);
     return matches && !ingredientsUnknown && warnings.length === 0;
@@ -353,7 +354,12 @@ Deno.serve(async (req: Request) => {
   if (!suggestions) {
     let matches = catalog;
     model = "gte-small";
-    try {
+    // Hosted workers have a strict compute budget. Use vector-space retrieval for larger catalogs.
+    if(catalog.length>4){
+      const scores=textSimilarities([pet.species,pet.dietary_preferences].join(" "),catalog.map(p=>[p.name,p.ingredients,p.description].join(" ")))
+      catalog.forEach((p,i)=>p.similarity=scores[i])
+      model="hybrid-tfidf"
+    }else try {
       // A cold model download must not hold up filtered catalog results.
       const deadline = AbortSignal.timeout(15000);
       matches = await Promise.race([
@@ -366,10 +372,10 @@ Deno.serve(async (req: Request) => {
       console.warn("Local embeddings unavailable:", String(error).slice(0, 180));
       model = "catalog-filter";
     }
-    matches=score(matches.length===catalog.length?matches:shortlist,model==="gte-small")
+    matches=score(matches,model!=="catalog-filter")
     if(model==="gte-small")matches=matches.filter(p=>p.similarity!==undefined)
     suggestions = {
-      summary: model === "gte-small"
+      summary: model !== "catalog-filter"
         ? `Ranked for ${pet.name} by text similarity, stated preferences and available product feedback. Match scores are relevance estimates only.`
         : "AI ranking unavailable. Showing catalog matches by species and listed ingredients.",
       recommendations: matches.slice(0, 5).map((product) => ({

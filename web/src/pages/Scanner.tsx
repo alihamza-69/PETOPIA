@@ -13,7 +13,10 @@ export function Scanner() {
     [checked, check] = useState(false),
     [feedback, say] = useState('')
   const [chat, talk] = useState<{ q: string; a: string }[]>([])
-  const pet = data.find((p) => p.id === id) || data[0]
+  const pet =
+    data.find((p) => p.id === id) ||
+    data.find((p) => p.name === 'Luna' && p.image_url?.includes('/showcase/')) ||
+    data[0]
   if (!pet)
     return (
       <div className="kit">
@@ -115,6 +118,28 @@ export function Scanner() {
           <p>
             Upload a clear English label or type the ingredients. Image recognition runs in your browser.
           </p>
+          <div className="flow rounded-xl border border-slate-200 p-3">
+            <a href="/showcase/label-6.png" target="_blank" rel="noreferrer">
+              <img
+                className="w-24 rounded-lg"
+                src="/showcase/label-6.png"
+                alt="Sample chicken recipe label"
+              />
+            </a>
+            <button
+              className="secondary"
+              disabled={busy}
+              onClick={() =>
+                act(async () => {
+                  const res = await fetch('/showcase/label-6.png')
+                  if (!res.ok) throw Error('Sample unavailable')
+                  await scan(new File([await res.blob()], 'sample.png', { type: 'image/png' }))
+                })
+              }
+            >
+              Scan sample label
+            </button>
+          </div>
           <input
             type="file"
             disabled={busy}
@@ -179,6 +204,23 @@ export function Scanner() {
           <small>
             AI food picks and answers from your saved records. No diagnosis or prescriptions.
           </small>
+          <div className="flow">
+            {['Show care reminders', 'Check my orders', 'Suggest food', 'Show allergies'].map((q) => (
+              <button
+                key={q}
+                className="secondary"
+                disabled={busy}
+                onClick={() =>
+                  act(async () => {
+                    const a = await answer(q)
+                    talk((old) => [...old, { q, a }])
+                  })
+                }
+              >
+                {q}
+              </button>
+            ))}
+          </div>
           {chat.map(({ q, a }, i) => (
             <div key={i}>
               <b>{q}</b>

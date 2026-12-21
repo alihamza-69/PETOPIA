@@ -34,4 +34,20 @@ for (const file of [
     readFileSync(new URL(file, root), 'utf8').replace('create extension if not exists "pgcrypto";', ''),
   )
 }
+// Run the showcase against disposable accounts only.
+await run(`
+do $$
+declare ids uuid[]:='{}'; k uuid;
+begin
+ for i in 1..13 loop
+  k:=gen_random_uuid(); ids:=array_append(ids,k);
+  insert into auth.users(id,email,raw_user_meta_data)values(k,'showcase.local.'||i||'@example.com',jsonb_build_object('role',case when i<7 then 'owner' else 'vendor' end,'showcase','petopia-fyp-v1'));
+ end loop;
+ perform set_config('petopia.demo_ids',ids::text,false);
+end $$;`)
+await run(readFileSync(new URL('demo/showcase.sql', root), 'utf8'))
+const { rows } = await db.query(
+  "select (select count(*) from products where approval_status=\'approved\') as products,(select count(*) from orders) as orders,(select count(*) from pets) as pets",
+)
+console.log('Demo', rows)
 await db.close()

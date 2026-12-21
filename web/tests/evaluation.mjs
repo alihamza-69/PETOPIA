@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import {
+  textSimilarities,
   hybridScore,
   preferenceScore,
   speciesMatch,
 } from '../../supabase/functions/ai-recommendation/ranking.ts'
+const sim = textSimilarities('salmon rice', ['salmon rice', 'beef', ''])
+assert.ok(sim[0] > 0.99 && sim[1] === 0 && sim[2] === 0)
 const { products } = JSON.parse(readFileSync(new URL('../public/label-features.json', import.meta.url)))
 assert.ok(products.length >= 200)
 const synonyms = {

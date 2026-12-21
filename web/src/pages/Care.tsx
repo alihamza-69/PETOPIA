@@ -29,7 +29,7 @@ const kinds = [
 ]
 const scheduled = (e: Entry) => !['Weight', 'Expense', 'Record', 'Scan'].includes(e.kind)
 export function Care() {
-  const [selected, select] = useState(''),
+  const [selected, select] = useState(new URLSearchParams(location.search).get('pet') || ''),
     [kind, choose] = useState('Meal'),
     [filter, filterBy] = useState(''),
     [month, setMonth] = useState(day().slice(0, 7))
