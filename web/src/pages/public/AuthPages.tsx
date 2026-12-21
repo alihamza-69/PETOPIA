@@ -22,6 +22,8 @@ function AuthShell({ title, subtitle, children }: {
   )
 }
 
+const validEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+
 function authMessage(err: unknown) {
   const { code, status } = (err ?? {}) as { code?: string; status?: number }
   if (status === 429) return 'Too many attempts. Please try again later.'
@@ -89,6 +91,8 @@ function AccountForm({ creating }: { creating: boolean }) {
     e.preventDefault()
     if (busy) return
     if (creating && !fullName.trim()) return setError('Enter your name.')
+    if (!validEmail.test(email.trim())) return setError('Enter a valid email address.')
+    if (creating && !password.trim()) return setError('Password cannot contain only spaces.')
     setError(null)
     setBusy(true)
     try {
@@ -176,10 +180,11 @@ export function ForgotPasswordPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    if (!validEmail.test(email.trim())) return setError('Enter a valid email address.')
     setError(null)
     setSubmitting(true)
     try {
-      await requestPasswordReset(email)
+      await requestPasswordReset(email.trim())
       setSent(true)
     } catch (err) {
       setError(getErrorMessage(err, 'Could not send reset email.'))
@@ -233,6 +238,7 @@ export function ResetPasswordPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError(null)
+    if (!password.trim()) return setError('Password cannot contain only spaces.')
     if (password.length < 6) {
       setError('Password must be at least 6 characters.')
       return

@@ -33,6 +33,13 @@ void main() {
     await tap(find.text('Create account'));
     expect(find.text('Enter your name'), findsOneWidget);
     expect(find.text('Use at least 6 characters'), findsOneWidget);
+    await tester.enterText(email, 'owner@example');
+    await tester.enterText(password, '      ');
+    await tap(find.text('Create account'));
+    expect(find.text('Enter a valid email address'), findsOneWidget);
+    expect(find.text('Password cannot contain only spaces'), findsOneWidget);
+    await tester.enterText(email, 'owner@example.com');
+    await tester.enterText(password, 'abc');
     await tap(find.text('Already registered? Log in'));
     expect(find.text('abc'), findsNothing);
     await tap(find.text('Forgot password?'));

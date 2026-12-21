@@ -64,7 +64,7 @@ This document tracks verification across all implementation phases.
 - [x] Dart Supabase client passed both role logins and pet visibility checks against localhost.
 - [x] Local `supabase/tests/rls_and_rpc_tests.sql` returned `ALL_12_INTEGRATION_TESTS_PASSED_AND_ROLLED_BACK`.
 - [x] Run `node tests/email-confirmation.mjs` in web after building to check both roles with mocked signup responses.
-- [ ] Verify delivery and completion of a real hosted signup confirmation email.
+- [x] Hosted owner signup opened the dashboard immediately. Logout, rejection of a wrong password and login with the correct password passed. The temporary account was removed.
 - [x] Six Flutter tests passed with the local service, covering the small-screen auth form, cart and both account roles.
 - [x] Chrome exercised immediate signup, session persistence, logout, login, search and profile creation on localhost.
 - [x] Build a signed Android APK from `mobile/` with `flutter build apk --release --dart-define-from-file=.env` and verify its signature with `apksigner verify --verbose`.

@@ -43,8 +43,8 @@ PETOPIA/
 ## Accounts
 
 Choose Pet owner or Vendor, enter your name, email and password, and sign in on either client.
-New users receive a session immediately when Supabase email confirmation is disabled.
-Hosted projects need the [Auth setting](docs/setup-guide.md#4-signup-and-password-recovery) applied separately.
+New accounts open immediately on web and Android. Supabase checks passwords against the existing accounts in `auth.users`. The linked `public.profiles` table stores profile details and roles.
+Email ownership is not verified on signup. Password recovery still uses email. See [Auth settings](docs/setup-guide.md#4-signup-and-password-recovery).
 A vendor account still needs administrator review before publication.
 
 ## Local Setup

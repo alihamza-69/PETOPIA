@@ -300,6 +300,8 @@ class _AuthScreenState extends State<AuthScreen> {
                                     ),
                                     validator: (v) => (v ?? '').isEmpty
                                         ? 'Enter your password'
+                                        : registering && v!.trim().isEmpty
+                                        ? 'Password cannot contain only spaces'
                                         : registering && v!.length < 6
                                         ? 'Use at least 6 characters'
                                         : null,
