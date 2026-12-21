@@ -14,12 +14,12 @@ class UserProfile {
   final String role;
 
   factory UserProfile.fromMap(Map<String, dynamic> map) => UserProfile(
-        id: map['id'] as String,
-        fullName: (map['full_name'] ?? '') as String,
-        email: (map['email'] ?? '') as String,
-        phone: map['phone'] as String?,
-        role: (map['role'] ?? 'owner') as String,
-      );
+    id: map['id'] as String,
+    fullName: (map['full_name'] ?? '') as String,
+    email: (map['email'] ?? '') as String,
+    phone: map['phone'] as String?,
+    role: (map['role'] ?? 'owner') as String,
+  );
 }
 
 class VendorProfile {
@@ -83,18 +83,18 @@ class Pet {
   final String? imageUrl;
 
   factory Pet.fromMap(Map<String, dynamic> map) => Pet(
-        id: map['id'] as String,
-        ownerId: map['owner_id'] as String,
-        name: (map['name'] ?? '') as String,
-        species: (map['species'] ?? 'Dog') as String,
-        breed: (map['breed'] ?? '') as String,
-        age: (map['age'] as num).toDouble(),
-        weight: (map['weight'] as num).toDouble(),
-        gender: (map['gender'] ?? 'Unknown') as String,
-        allergies: (map['allergies'] ?? '') as String,
-        dietaryPreferences: map['dietary_preferences'] as String?,
-        imageUrl: map['image_url'] as String?,
-      );
+    id: map['id'] as String,
+    ownerId: map['owner_id'] as String,
+    name: (map['name'] ?? '') as String,
+    species: (map['species'] ?? 'Dog') as String,
+    breed: (map['breed'] ?? '') as String,
+    age: (map['age'] as num).toDouble(),
+    weight: (map['weight'] as num).toDouble(),
+    gender: (map['gender'] ?? 'Unknown') as String,
+    allergies: (map['allergies'] ?? '') as String,
+    dietaryPreferences: map['dietary_preferences'] as String?,
+    imageUrl: map['image_url'] as String?,
+  );
 }
 
 class ProductCategory {
@@ -109,10 +109,10 @@ class ProductCategory {
   final String description;
 
   factory ProductCategory.fromMap(Map<String, dynamic> map) => ProductCategory(
-        id: map['id'] as String,
-        name: (map['name'] ?? '') as String,
-        description: (map['description'] ?? '') as String,
-      );
+    id: map['id'] as String,
+    name: (map['name'] ?? '') as String,
+    description: (map['description'] ?? '') as String,
+  );
 }
 
 class Product {
@@ -231,8 +231,7 @@ class OrderRecord {
       paymentMethod: (map['payment_method'] ?? 'COD') as String,
       orderStatus: (map['order_status'] ?? 'Pending') as String,
       createdAt: (map['created_at'] ?? '') as String,
-      customerName:
-          (profile?['full_name'] ?? profile?['email']) as String?,
+      customerName: (profile?['full_name'] ?? profile?['email']) as String?,
       items: rawItems
           .map((e) => OrderItemRecord.fromMap(e as Map<String, dynamic>))
           .toList(),
@@ -266,19 +265,19 @@ class AiRecItem {
   final String? imageUrl;
 
   factory AiRecItem.fromMap(Map<String, dynamic> map) => AiRecItem(
-        productId: (map['product_id'] ?? '') as String,
-        name: (map['name'] ?? '') as String,
-        price: (map['price'] as num? ?? 0).toDouble(),
-        stockQuantity: (map['stock_quantity'] as num? ?? 0).toInt(),
-        ingredients: (map['ingredients'] ?? '') as String,
-        reason: (map['reason'] ?? '') as String,
-        limitations: (map['limitations'] ?? '') as String,
-        allergyWarnings: ((map['allergy_warnings'] as List<dynamic>?) ?? const [])
-            .map((e) => e.toString())
-            .toList(),
-        hasAllergyConflict: (map['has_allergy_conflict'] ?? false) as bool,
-        imageUrl: map['image_url'] as String?,
-      );
+    productId: (map['product_id'] ?? '') as String,
+    name: (map['name'] ?? '') as String,
+    price: (map['price'] as num? ?? 0).toDouble(),
+    stockQuantity: (map['stock_quantity'] as num? ?? 0).toInt(),
+    ingredients: (map['ingredients'] ?? '') as String,
+    reason: (map['reason'] ?? '') as String,
+    limitations: (map['limitations'] ?? '') as String,
+    allergyWarnings: ((map['allergy_warnings'] as List<dynamic>?) ?? const [])
+        .map((e) => e.toString())
+        .toList(),
+    hasAllergyConflict: (map['has_allergy_conflict'] ?? false) as bool,
+    imageUrl: map['image_url'] as String?,
+  );
 }
 
 class AiRecommendationRecord {
@@ -299,7 +298,8 @@ class AiRecommendationRecord {
   final String? petName;
 
   factory AiRecommendationRecord.fromMap(Map<String, dynamic> map) {
-    final result = (map['recommendation_result'] as Map<String, dynamic>?) ?? {};
+    final result =
+        (map['recommendation_result'] as Map<String, dynamic>?) ?? {};
     final rawItems = (result['recommendations'] as List<dynamic>?) ?? const [];
     final pet = map['pets'] as Map<String, dynamic>?;
     return AiRecommendationRecord(

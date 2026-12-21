@@ -6,8 +6,8 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | un
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey)
 
 export const supabase = createClient(
-  supabaseUrl ?? 'https://placeholder.supabase.co',
-  supabaseKey ?? 'placeholder-key',
+  supabaseUrl || 'https://placeholder.supabase.co',
+  supabaseKey || 'placeholder-key',
   {
     auth: {
       persistSession: true,
@@ -32,6 +32,9 @@ export function validateImageFile(file: File): string | null {
 
 export function getErrorMessage(err: unknown, fallback = 'Something went wrong.'): string {
   if (err && typeof err === 'object' && 'message' in err && typeof err.message === 'string') {
+    if (/failed to fetch|networkerror|load failed/i.test(err.message)) {
+      return 'Couldn’t connect. Check your internet connection and try again.'
+    }
     return err.message
   }
   if (typeof err === 'string' && err.trim()) {

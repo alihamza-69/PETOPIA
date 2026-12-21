@@ -15,7 +15,7 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50'
+    'inline-flex items-center justify-center gap-2 min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50'
   const variants: Record<ButtonVariant, string> = {
     primary: 'bg-blue-600 text-white hover:bg-blue-700',
     secondary: 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
@@ -30,8 +30,9 @@ export function Button({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const padding = /(?:^| )p-\d/.test(className) ? '' : 'p-5'
   return (
-    <div className={`rounded-xl border border-slate-200 bg-white p-5 shadow-xs ${className}`}>
+    <div className={`min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm ${padding} ${className}`}>
       {children}
     </div>
   )
@@ -110,7 +111,7 @@ export function Alert({
     error: 'border-red-200 bg-red-50 text-red-800',
   }
   return (
-    <div className={`rounded-lg border px-4 py-3 text-sm ${tones[tone]} ${className}`} role="alert">
+    <div className={`rounded-lg border px-4 py-3 text-sm ${tones[tone]} ${className}`} role={tone === 'error' ? 'alert' : 'status'}>
       {children}
     </div>
   )
@@ -137,7 +138,7 @@ export function Field({
 }
 
 const controlClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50'
+  'w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50'
 
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={`${controlClass} ${className}`} {...props} />
@@ -153,7 +154,7 @@ export function Select({ className = '', ...props }: SelectHTMLAttributes<HTMLSe
 
 export function Spinner({ label = 'Loading...' }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-3 py-12 text-sm text-slate-600">
+    <div role="status" className="flex items-center justify-center gap-3 py-12 text-sm text-slate-600">
       <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
       <span>{label}</span>
     </div>
@@ -180,8 +181,14 @@ export function EmptyState({
 
 export function ProductImagePlaceholder({ name }: { name: string }) {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-slate-100 px-3 text-center text-xs font-medium text-slate-500">
-      {name}
+    <div role="img" aria-label={name}
+      className="grid h-full w-full place-items-center bg-gradient-to-br from-blue-50 to-teal-50 text-blue-400">
+      <svg aria-hidden="true" className="w-1/3 max-w-24" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+        <path fill="white" d="M13 51h70l6 24H7z" />
+        <path d="M16 51c-3-8 4-14 12-14 1-10 12-14 20-8 8-9 21-5 23 6 8 0 15 9 9 16" />
+        <path d="M36 40h1m16-3h1m10 6h1M5 76h86" />
+        <path fill="currentColor" stroke="none" d="M48 70l-7-7c-4-5 3-9 7-4 4-5 11-1 7 4z"/>
+      </svg>
     </div>
   )
 }

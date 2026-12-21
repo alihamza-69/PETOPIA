@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import {
@@ -12,7 +12,7 @@ import {
   updateProfile,
 } from '../../services/api'
 import { formatPrice, getErrorMessage } from '../../services/supabase'
-import type { AiRecommendation, Order, Pet, Product, ValidatedRecommendationItem } from '../../types'
+import type { AiRecommendation, Order, Pet, ValidatedRecommendationItem } from '../../types'
 import {
   Alert,
   Badge,
@@ -43,16 +43,17 @@ export function CartPage() {
       navigate('/login', { state: { from: '/owner/cart' } })
       return
     }
-    if (items.length === 0) return
+    if (placing || items.length === 0) return
+    if (!address.trim()) return setError('Enter a delivery address.')
     setError(null)
     setPlacing(true)
     try {
-      await placeOrderCod(
+      const orderId = await placeOrderCod(
         address,
         items.map((item) => ({ product_id: item.productId, quantity: item.quantity })),
       )
       clearCart()
-      navigate('/owner/orders')
+      navigate('/owner/orders', { replace: true, state: { orderId } })
     } catch (err) {
       setError(getErrorMessage(err, 'Could not place order. Check stock and try again.'))
     } finally {
@@ -64,7 +65,7 @@ export function CartPage() {
     <div>
       <PageHeader
         title="Shopping Cart"
-        subtitle="Cash on Delivery (COD) academic demo checkout. Prices and stock are re-verified on the server."
+        subtitle="Review your items and pay in cash when your order arrives."
       />
 
       {error && <Alert tone="error" className="mb-4">{error}</Alert>}
@@ -100,9 +101,11 @@ export function CartPage() {
                     <p className="text-sm text-slate-600">{formatPrice(item.price)} each</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <Input
                     type="number"
+                    disabled={placing}
+                    aria-label={`Quantity for ${item.name}`}
                     min={1}
                     max={item.stockQuantity}
                     value={item.quantity}
@@ -115,6 +118,7 @@ export function CartPage() {
                   <Button
                     variant="ghost"
                     className="px-2 py-1 text-xs text-red-600 hover:bg-red-50"
+                    disabled={placing}
                     onClick={() => removeFromCart(item.productId)}
                   >
                     Remove
@@ -136,6 +140,8 @@ export function CartPage() {
               <Field label="Delivery address" required>
                 <Textarea
                   required
+                  disabled={placing}
+                  autoComplete="street-address"
                   rows={3}
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
@@ -154,6 +160,7 @@ export function CartPage() {
 }
 
 export function OwnerOrdersPage() {
+  const { state } = useLocation()
   const { user } = useAuth()
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
@@ -169,7 +176,8 @@ export function OwnerOrdersPage() {
 
   return (
     <div>
-      <PageHeader title="My Orders" subtitle="Track your COD orders and price snapshots." />
+      <PageHeader title="My Orders" subtitle="Track deliveries and review your purchases." />
+      {state?.orderId && <Alert tone="success" className="mb-4">Order placed. Pay in cash on delivery.</Alert>}
       {error && <Alert tone="error" className="mb-4">{error}</Alert>}
 
       {loading ? (
@@ -206,7 +214,7 @@ export function OwnerOrdersPage() {
                     <span>
                       {item.products?.name ?? 'Product'} × {item.quantity}{' '}
                       <span className="text-xs text-slate-500">
-                        ({formatPrice(item.unit_price_snapshot)} snapshot)
+                        ({formatPrice(item.unit_price_snapshot)} each)
                       </span>
                     </span>
                     <span className="font-medium">{formatPrice(item.subtotal)}</span>
@@ -356,9 +364,11 @@ export function RecommendationsPage() {
     setError(null)
     setNotice(null)
     try {
-      await generateAiRecommendation(selectedPetId)
+      const saved = await generateAiRecommendation(selectedPetId)
       await loadAll()
-      setNotice('AI recommendation generated, validated, and saved to your history.')
+      setNotice(saved.recommendation_result.model === 'catalog-filter'
+        ? 'AI ranking is unavailable. Filtered catalog matches were saved to your history.'
+        : 'Recommendations saved to your history.')
     } catch (err) {
       setError(getErrorMessage(err, 'Could not generate AI recommendations.'))
     } finally {
@@ -373,8 +383,12 @@ export function RecommendationsPage() {
       price: item.price,
       image_url: item.image_url,
       stock_quantity: item.stock_quantity,
-    } as Product
-    addToCart(productLike, 1)
+    }
+    if (!addToCart(productLike)) {
+      setNotice(null)
+      return setError('You already have the available quantity in your cart.')
+    }
+    setError(null)
     setNotice(`Added "${item.name}" to your cart.`)
   }
 
@@ -384,7 +398,7 @@ export function RecommendationsPage() {
     <div>
       <PageHeader
         title="AI Nutrition Recommendations"
-        subtitle="Powered by Google Gemini via Supabase Edge Functions with catalog & allergy validation."
+        subtitle="Compare in-stock products for your pet using its profile and the ingredients listed by vendors."
       />
 
       {error && <Alert tone="error" className="mb-4">{error}</Alert>}
@@ -421,8 +435,8 @@ export function RecommendationsPage() {
           </Link>
         )}
         <p className="mt-3 text-xs text-slate-500">
-          Informational only — not veterinary diagnosis or prescriptions. Product IDs are verified
-          against approved catalog listings and allergy conflicts are checked independently in code.
+          We compare listed ingredients against your pet’s recorded allergies. Always check the
+          label and consult your vet about dietary restrictions.
         </p>
       </Card>
 
@@ -430,7 +444,7 @@ export function RecommendationsPage() {
       {history.length === 0 ? (
         <EmptyState
           title="No recommendations saved yet"
-          description="Select a pet above and click Generate Recommendations to get personalized organic food suggestions."
+          description="Choose a pet to find food suggestions based on their profile."
         />
       ) : (
         <div className="space-y-5">
@@ -446,6 +460,7 @@ export function RecommendationsPage() {
                     </p>
                     <p className="text-xs text-slate-500">
                       {new Date(rec.created_at).toLocaleString()}
+                      {res?.model && ` · ${res.model === 'catalog-filter' ? 'Catalog filters' : res.model}`}
                     </p>
                   </div>
                   {res?.pet_allergies_checked?.length > 0 && (
@@ -484,6 +499,7 @@ export function ProfilePage() {
   const handleSave = async (e: FormEvent) => {
     e.preventDefault()
     if (!user) return
+    if (!fullName.trim()) return setError('Enter your name.')
     setSaving(true)
     setError(null)
     setNotice(null)
@@ -515,7 +531,7 @@ export function ProfilePage() {
             <Input required value={fullName} onChange={(e) => setFullName(e.target.value)} />
           </Field>
           <Field label="Phone">
-            <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+92 300 0000000" />
+            <Input type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+92 300 0000000" />
           </Field>
           <Button type="submit" disabled={saving}>
             {saving ? 'Saving...' : 'Save Profile'}

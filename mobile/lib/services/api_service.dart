@@ -35,10 +35,13 @@ class ApiService {
   }) async {
     final uid = currentUserId;
     if (uid == null) throw Exception('Not signed in.');
-    await _client.from('profiles').update({
-      'full_name': fullName.trim(),
-      'phone': (phone ?? '').trim().isEmpty ? null : phone!.trim(),
-    }).eq('id', uid);
+    await _client
+        .from('profiles')
+        .update({
+          'full_name': fullName.trim(),
+          'phone': (phone ?? '').trim().isEmpty ? null : phone!.trim(),
+        })
+        .eq('id', uid);
   }
 
   Future<List<UserProfile>> fetchAllProfiles() async {
@@ -64,16 +67,19 @@ class ApiService {
       throw Exception('Image must be 5 MB or smaller.');
     }
     final rawExt = file.name.split('.').last.toLowerCase();
-    final ext = ['jpg', 'jpeg', 'png', 'webp'].contains(rawExt) ? rawExt : 'jpg';
+    final ext = ['jpg', 'jpeg', 'png', 'webp'].contains(rawExt)
+        ? rawExt
+        : 'jpg';
     final contentType = ext == 'png'
         ? 'image/png'
         : ext == 'webp'
-            ? 'image/webp'
-            : 'image/jpeg';
-    final path =
-        '$uid/${DateTime.now().millisecondsSinceEpoch}.$ext';
+        ? 'image/webp'
+        : 'image/jpeg';
+    final path = '$uid/${DateTime.now().millisecondsSinceEpoch}.$ext';
 
-    await _client.storage.from(bucket).uploadBinary(
+    await _client.storage
+        .from(bucket)
+        .uploadBinary(
           path,
           Uint8List.fromList(bytes),
           fileOptions: FileOptions(contentType: contentType, upsert: false),
@@ -105,7 +111,8 @@ class ApiService {
     final rows = await _client
         .from('pets')
         .select(
-            'id, owner_id, name, species, breed, age, weight, gender, allergies, dietary_preferences, image_url')
+          'id, owner_id, name, species, breed, age, weight, gender, allergies, dietary_preferences, image_url',
+        )
         .eq('owner_id', uid)
         .order('created_at', ascending: false);
     return (rows as List)
@@ -175,10 +182,14 @@ class ApiService {
     if (categoryId != null && categoryId.isNotEmpty) {
       query = query.eq('category_id', categoryId);
     }
-    if (search != null && search.trim().isNotEmpty) {
-      final term = search.trim().replaceAll(RegExp(r'[%,]'), '');
+    final words = RegExp(
+      r'[\p{L}\p{N}\p{M}]+',
+      unicode: true,
+    ).allMatches(search ?? '').map((m) => m[0]!).take(10).toSet();
+    for (final term in words) {
       query = query.or(
-          'name.ilike.%$term%,description.ilike.%$term%,ingredients.ilike.%$term%');
+        'name.ilike.%$term%,description.ilike.%$term%,ingredients.ilike.%$term%',
+      );
     }
     final rows = await query.order('created_at', ascending: false);
     return (rows as List)
@@ -224,7 +235,10 @@ class ApiService {
           .eq('id', productId)
           .eq('vendor_id', vendorId);
     } else {
-      await _client.from('products').insert({...payload, 'vendor_id': vendorId});
+      await _client.from('products').insert({
+        ...payload,
+        'vendor_id': vendorId,
+      });
     }
   }
 
@@ -237,14 +251,17 @@ class ApiService {
     required String status,
     String? rejectionReason,
   }) async {
-    await _client.from('products').update({
-      'approval_status': status,
-      'rejection_reason': status == 'rejected'
-          ? (rejectionReason?.trim().isNotEmpty == true
-              ? rejectionReason!.trim()
-              : 'Rejected by admin.')
-          : null,
-    }).eq('id', productId);
+    await _client
+        .from('products')
+        .update({
+          'approval_status': status,
+          'rejection_reason': status == 'rejected'
+              ? (rejectionReason?.trim().isNotEmpty == true
+                    ? rejectionReason!.trim()
+                    : 'Rejected by admin.')
+              : null,
+        })
+        .eq('id', productId);
   }
 
   // ---- Vendors ----
@@ -255,7 +272,8 @@ class ApiService {
     final row = await _client
         .from('vendor_profiles')
         .select(
-            'id, user_id, business_name, business_description, contact_information, approval_status')
+          'id, user_id, business_name, business_description, contact_information, approval_status',
+        )
         .eq('user_id', uid)
         .maybeSingle();
     return row == null ? null : VendorProfile.fromMap(row);
@@ -293,7 +311,8 @@ class ApiService {
     final rows = await _client
         .from('vendor_profiles')
         .select(
-            'id, user_id, business_name, business_description, contact_information, approval_status, profiles(email)')
+          'id, user_id, business_name, business_description, contact_information, approval_status, profiles(email)',
+        )
         .order('created_at', ascending: false);
     return (rows as List)
         .map((e) => VendorProfile.fromMap(e as Map<String, dynamic>))
@@ -336,20 +355,23 @@ class ApiService {
     required String deliveryAddress,
     required List<CartItem> items,
   }) async {
-    final res = await _client.rpc('create_order_cod', params: {
-      'p_delivery_address': deliveryAddress.trim(),
-      'p_items': items
-          .map((i) => {'product_id': i.productId, 'quantity': i.quantity})
-          .toList(),
-    });
+    final res = await _client.rpc(
+      'create_order_cod',
+      params: {
+        'p_delivery_address': deliveryAddress.trim(),
+        'p_items': items
+            .map((i) => {'product_id': i.productId, 'quantity': i.quantity})
+            .toList(),
+      },
+    );
     return res as String;
   }
 
   Future<void> updateOrderStatus(String orderId, String newStatus) async {
-    await _client.rpc('update_order_status_by_vendor', params: {
-      'p_order_id': orderId,
-      'p_new_status': newStatus,
-    });
+    await _client.rpc(
+      'update_order_status_by_vendor',
+      params: {'p_order_id': orderId, 'p_new_status': newStatus},
+    );
   }
 
   // ---- AI Recommendations ----
@@ -359,8 +381,7 @@ class ApiService {
     if (uid == null) return [];
     final rows = await _client
         .from('ai_recommendations')
-        .select(
-            'id, recommendation_result, disclaimer, created_at, pets(name)')
+        .select('id, recommendation_result, disclaimer, created_at, pets(name)')
         .eq('owner_id', uid)
         .order('created_at', ascending: false);
     return (rows as List)

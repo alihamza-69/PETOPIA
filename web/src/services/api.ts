@@ -227,8 +227,9 @@ export async function fetchApprovedProducts(options?: {
     query = query.eq('category_id', options.categoryId)
   }
 
-  if (options?.search?.trim()) {
-    const term = options.search.trim().replace(/[%,]/g, '')
+  // Match each word independently so ingredient separators don't become PostgREST operators.
+  const words = options?.search?.match(/[\p{L}\p{N}\p{M}]+/gu) ?? []
+  for (const term of new Set(words.slice(0, 10))) {
     query = query.or(`name.ilike.%${term}%,description.ilike.%${term}%,ingredients.ilike.%${term}%`)
   }
 
@@ -246,6 +247,7 @@ export async function fetchProductById(productId: string): Promise<Product | nul
     .from('products')
     .select(PRODUCT_SELECT)
     .eq('id', productId)
+    .eq('approval_status', 'approved')
     .maybeSingle()
 
   if (error) throw error

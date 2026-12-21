@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 String formatPrice(num amount) {
@@ -9,7 +9,14 @@ String formatPrice(num amount) {
   return 'PKR $formatted';
 }
 
-String friendlyError(Object error, [String fallback = 'Something went wrong.']) {
+String friendlyError(
+  Object error, [
+  String fallback = 'Something went wrong.',
+]) {
+  if (error.toString().contains('SocketException') ||
+      error is AuthRetryableFetchException) {
+    return 'Couldn’t connect. Check your internet connection and try again.';
+  }
   if (error is AuthException) return error.message;
   if (error is PostgrestException) return error.message;
   if (error is StorageException) return error.message;

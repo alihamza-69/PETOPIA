@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../services/supabase'
@@ -12,13 +12,13 @@ interface AuthContextValue {
   loading: boolean
   profileLoading: boolean
   profileError: string | null
-  signIn: (email: string, password: string) => Promise<Profile | null>
+  signIn: (email: string, password: string) => Promise<void>
   signUp: (params: {
     email: string
     password: string
     fullName: string
     role: Exclude<UserRole, 'admin'>
-  }) => Promise<{ needsEmailConfirmation: boolean }>
+  }) => Promise<void>
   signOut: () => Promise<void>
   requestPasswordReset: (email: string) => Promise<void>
   updatePassword: (newPassword: string) => Promise<void>
@@ -34,74 +34,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profileLoading, setProfileLoading] = useState(false)
   const [profileError, setProfileError] = useState<string | null>(null)
 
-  const loadProfile = useCallback(async (userId: string | null) => {
+  const request = useRef(0)
+  const userId = session?.user.id
+  const loadProfile = useCallback(async () => {
+    const current = ++request.current
+    setProfileError(null)
     if (!userId) {
       setProfile(null)
-      setProfileError(null)
       setProfileLoading(false)
-      return null
+      return
     }
     setProfileLoading(true)
-    setProfileError(null)
     try {
       const data = await fetchProfile(userId)
+      if (current !== request.current) return
       setProfile(data)
-      if (!data) {
-        setProfileError('Profile record not found for this account.')
-      }
-      return data
-    } catch (err) {
-      setProfile(null)
-      setProfileError(
-        err && typeof err === 'object' && 'message' in err && typeof err.message === 'string'
-          ? err.message
-          : 'Unable to load your profile.',
-      )
-      return null
+      if (!data) setProfileError('We couldn’t find your profile. Try signing in again.')
+    } catch {
+      if (current !== request.current) return
+      setProfileError('Couldn’t load your profile. Check your connection and try again.')
     } finally {
-      setProfileLoading(false)
+      if (current === request.current) setProfileLoading(false)
     }
+  }, [userId])
+
+  useEffect(() => {
+    // Supabase emits INITIAL_SESSION as well as subsequent sign-ins and sign-outs.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, next) => {
+      setSession(next)
+      setLoading(false)
+    })
+    return () => subscription.unsubscribe()
   }, [])
 
   useEffect(() => {
-    let active = true
-
-    supabase.auth.getSession().then(async ({ data: { session: initial } }) => {
-      if (!active) return
-      setSession(initial)
-      await loadProfile(initial?.user?.id ?? null)
-      if (active) setLoading(false)
-    })
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!active) return
-      setSession(nextSession)
-      // Avoid blocking Supabase's auth callback with async DB work directly.
-      window.setTimeout(() => {
-        if (active) void loadProfile(nextSession?.user?.id ?? null)
-      }, 0)
-    })
-
-    return () => {
-      active = false
-      subscription.unsubscribe()
-    }
+    void loadProfile()
+    return () => { request.current++ }
   }, [loadProfile])
 
-  const signIn = useCallback(
-    async (email: string, password: string) => {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      })
-      if (error) throw error
-      setSession(data.session)
-      return loadProfile(data.user.id)
-    },
-    [loadProfile],
-  )
+  const signIn = useCallback(async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    if (error) throw error
+  }, [])
 
   const signUp = useCallback(
     async ({
@@ -124,25 +98,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             full_name: fullName.trim(),
             role: safeRole,
           },
-          emailRedirectTo: `${window.location.origin}/login`,
         },
       })
       if (error) throw error
-      if (data.session) {
-        setSession(data.session)
-        await loadProfile(data.session.user.id)
+      if (!data.session) {
+        throw new Error('Sign-up didn’t start a session. Check your email or try logging in.')
       }
-      return { needsEmailConfirmation: !data.session }
     },
-    [loadProfile],
+    [],
   )
 
   const signOut = useCallback(async () => {
-    const { error } = await supabase.auth.signOut()
+    const { error } = await supabase.auth.signOut({ scope: 'local' })
     if (error) throw error
-    setSession(null)
-    setProfile(null)
-    setProfileError(null)
   }, [])
 
   const requestPasswordReset = useCallback(async (email: string) => {
@@ -157,25 +125,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error
   }, [])
 
-  const refreshProfile = useCallback(async () => {
-    await loadProfile(session?.user?.id ?? null)
-  }, [loadProfile, session?.user?.id])
+  const currentProfile = profile?.id === userId ? profile : null
 
   return (
     <AuthContext.Provider
       value={{
         session,
         user: session?.user ?? null,
-        profile,
+        profile: currentProfile,
         loading,
-        profileLoading,
+        profileLoading: profileLoading || Boolean(userId && !currentProfile && !profileError),
         profileError,
         signIn,
         signUp,
         signOut,
         requestPasswordReset,
         updatePassword,
-        refreshProfile,
+        refreshProfile: loadProfile,
       }}
     >
       {children}

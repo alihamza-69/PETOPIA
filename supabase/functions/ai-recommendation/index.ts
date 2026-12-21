@@ -1,10 +1,8 @@
-import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -23,7 +21,7 @@ interface ProductRow {
   categories?: { name: string } | null;
 }
 
-interface GeminiItem {
+interface RecommendationItem {
   product_id?: unknown;
   reason?: unknown;
   limitations?: unknown;
@@ -93,7 +91,12 @@ function checkAllergyConflicts(
   return { warnings, ingredientsUnknown };
 }
 
-function extractGeminiJson(rawText: string): { summary?: string; recommendations: GeminiItem[] } {
+interface Suggestions {
+  summary?: string;
+  recommendations: RecommendationItem[];
+}
+
+function extractGeminiJson(rawText: string): Suggestions {
   const cleaned = rawText
     .trim()
     .replace(/^```(?:json)?\s*/i, "")
@@ -109,6 +112,42 @@ function extractGeminiJson(rawText: string): { summary?: string; recommendations
     summary: typeof parsed.summary === "string" ? parsed.summary.trim() : undefined,
     recommendations: Array.isArray(parsed.recommendations) ? parsed.recommendations : [],
   };
+}
+
+// Supabase Edge Runtime supplies this global, but functions-js omits its types.
+interface EmbeddingSession {
+  run(input: string, options: { mean_pool: true; normalize: true }): Promise<ArrayLike<number>>;
+}
+declare const Supabase: {
+  ai: { Session: new (model: "gte-small") => EmbeddingSession };
+};
+let encoder: EmbeddingSession | undefined;
+
+async function embed(text: string): Promise<number[]> {
+  encoder ??= new Supabase.ai.Session("gte-small");
+  const vector = await encoder.run(text.slice(0, 512), { mean_pool: true, normalize: true });
+  if (!vector?.length) throw new Error("Empty embedding");
+  return Array.from(vector);
+}
+
+async function rankCatalog(
+  catalog: ProductRow[],
+  pet: { species: string; age: number; breed: string; dietary_preferences?: string },
+  signal: AbortSignal,
+) {
+  const query = await embed(
+    `${pet.species} food for a ${pet.age} year old ${pet.breed}. ${pet.dietary_preferences || ""}`,
+  );
+  const scores = [];
+  for (const product of catalog) {
+    signal.throwIfAborted();
+    const vector = await embed(
+      [product.name, product.categories?.name, product.ingredients, product.description].join(" "),
+    );
+    const score = query.reduce((sum, value, i) => sum + value * vector[i], 0);
+    scores.push({ score, product });
+  }
+  return scores.sort((a, b) => b.score - a.score).map(({ product }) => product);
 }
 
 Deno.serve(async (req: Request) => {
@@ -143,8 +182,8 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Invalid JSON request body." }, 400);
   }
 
-  if (!petId) {
-    return jsonResponse({ error: "pet_id is required." }, 400);
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(petId)) {
+    return jsonResponse({ error: "A valid pet_id is required." }, 400);
   }
 
   // Client scoped to caller's JWT so RLS enforces pet ownership
@@ -159,16 +198,6 @@ Deno.serve(async (req: Request) => {
 
   if (authError || !user) {
     return jsonResponse({ error: "Unauthorized session." }, 401);
-  }
-
-  if (!geminiApiKey) {
-    return jsonResponse(
-      {
-        error:
-          "GEMINI_API_KEY is not configured in Supabase Edge Function Secrets yet.",
-      },
-      503,
-    );
   }
 
   // Fetch selected pet (RLS guarantees owner or admin)
@@ -201,68 +230,77 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Failed to fetch approved products." }, 500);
   }
 
-  const catalog = (products ?? []) as unknown as ProductRow[];
+  const allergyTokens = parseAllergyTokens(pet.allergies);
+  const catalog = ((products ?? []) as unknown as ProductRow[]).filter((product) => {
+    const label = `${product.categories?.name ?? ""} ${product.name}`;
+    const forDogs = /\b(dogs?|pupp(?:y|ies)|canine)\b/i.test(label);
+    const forCats = /\b(cats?|kittens?|feline)\b/i.test(label);
+    const matches = pet.species === "Dog" ? forDogs && !forCats : forCats && !forDogs;
+    const { warnings, ingredientsUnknown } = checkAllergyConflicts(allergyTokens, product);
+    return matches && !ingredientsUnknown && warnings.length === 0;
+  });
   if (catalog.length === 0) {
     return jsonResponse(
       {
-        error:
-          "No approved, in-stock products are currently available in the marketplace to recommend.",
+        error: "No matching products found. Check the species, listed ingredients, allergies and stock.",
       },
       400,
     );
   }
 
   const productMap = new Map<string, ProductRow>(catalog.map((p) => [p.id, p]));
-  const allergyTokens = parseAllergyTokens(pet.allergies);
+  const getGeminiSuggestions = async (apiKey: string): Promise<Suggestions> => {
+    // Build compact catalog context for Gemini (no unnecessary user PII)
+    const catalogContext = catalog.map((p) => ({
+      id: p.id,
+      name: p.name,
+      category: p.categories?.name ?? null,
+      description: p.description,
+      ingredients: p.ingredients || "UNKNOWN",
+      nutritional_information: p.nutritional_information || "UNKNOWN",
+      price: p.price,
+    }));
 
-  // Build compact catalog context for Gemini (no unnecessary user PII)
-  const catalogContext = catalog.map((p) => ({
-    id: p.id,
-    name: p.name,
-    category: p.categories?.name ?? null,
-    description: p.description,
-    ingredients: p.ingredients || "UNKNOWN",
-    nutritional_information: p.nutritional_information || "UNKNOWN",
-    price: p.price,
-  }));
+    const prompt = [
+      "You are a careful pet nutrition assistant for Petopia.",
+      "Recommend up to 3 suitable products ONLY from the approved catalog JSON below.",
+      "RULES:",
+      "1. NEVER invent product IDs. Every product_id MUST match an exact `id` from the catalog.",
+      "2. Prioritize pet species (Cat/Dog), age, weight, dietary preferences, and avoid listed allergies.",
+      "3. If a product has ingredients marked UNKNOWN, clearly state that suitability cannot be confirmed.",
+      "4. Do NOT diagnose medical conditions or prescribe treatments.",
+      "5. Respond ONLY with valid JSON matching this exact structure:",
+      '{"summary": "short overall note", "recommendations": [{"product_id": "exact-uuid", "reason": "why it may suit this pet", "limitations": "caveats or unknowns"}]}',
+      "",
+      `PET PROFILE: ${
+        JSON.stringify({
+          name: pet.name,
+          species: pet.species,
+          breed: pet.breed || "Unknown",
+          age_years: pet.age,
+          weight_kg: pet.weight,
+          gender: pet.gender,
+          allergies: pet.allergies || "None listed",
+          dietary_preferences: pet.dietary_preferences || "None listed",
+        })
+      }`,
+      "",
+      `APPROVED CATALOG: ${JSON.stringify(catalogContext)}`,
+    ].join("\n");
 
-  const prompt = [
-    "You are a careful pet nutrition assistant for Petopia.",
-    "Recommend up to 3 suitable products ONLY from the approved catalog JSON below.",
-    "RULES:",
-    "1. NEVER invent product IDs. Every product_id MUST match an exact `id` from the catalog.",
-    "2. Prioritize pet species (Cat/Dog), age, weight, dietary preferences, and avoid listed allergies.",
-    "3. If a product has ingredients marked UNKNOWN, clearly state that suitability cannot be confirmed.",
-    "4. Do NOT diagnose medical conditions or prescribe treatments.",
-    "5. Respond ONLY with valid JSON matching this exact structure:",
-    '{"summary": "short overall note", "recommendations": [{"product_id": "exact-uuid", "reason": "why it may suit this pet", "limitations": "caveats or unknowns"}]}',
-    "",
-    `PET PROFILE: ${JSON.stringify({
-      name: pet.name,
-      species: pet.species,
-      breed: pet.breed || "Unknown",
-      age_years: pet.age,
-      weight_kg: pet.weight,
-      gender: pet.gender,
-      allergies: pet.allergies || "None listed",
-      dietary_preferences: pet.dietary_preferences || "None listed",
-    })}`,
-    "",
-    `APPROVED CATALOG: ${JSON.stringify(catalogContext)}`,
-  ].join("\n");
-
-  let geminiPayload: { summary?: string; recommendations: GeminiItem[] };
-  try {
     const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        geminiModel,
-      )}:generateContent`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${
+        encodeURIComponent(
+          geminiModel,
+        )
+      }:generateContent`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": geminiApiKey,
+          "x-goog-api-key": apiKey,
         },
+        signal: AbortSignal.timeout(12000),
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
@@ -274,37 +312,67 @@ Deno.serve(async (req: Request) => {
     );
 
     if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
-      console.error("Gemini API error:", geminiRes.status, errText.slice(0, 300));
-      return jsonResponse(
-        { error: `AI service returned an error (${geminiRes.status}). Check your GEMINI_API_KEY and quota.` },
-        502,
-      );
+      throw new Error(`Gemini HTTP ${geminiRes.status}`);
     }
 
     const geminiData = (await geminiRes.json()) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
     };
     const rawText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-    if (!rawText) {
-      return jsonResponse({ error: "AI returned an empty response." }, 502);
-    }
+    return extractGeminiJson(rawText);
+  };
 
-    geminiPayload = extractGeminiJson(rawText);
-  } catch (err) {
-    console.error("Gemini request/parse error:", err);
-    return jsonResponse(
-      { error: "Failed to parse a valid recommendation from the AI service." },
-      502,
-    );
+  let model = geminiModel;
+  let suggestions: Suggestions | undefined;
+  if (geminiApiKey) {
+    try {
+      const response = await getGeminiSuggestions(geminiApiKey);
+      if (
+        response.recommendations.some((item) =>
+          typeof item?.product_id === "string" && productMap.has(item.product_id)
+        )
+      ) suggestions = response;
+    } catch {
+      console.warn("Gemini unavailable, using local catalog ranking.");
+    }
+  }
+  if (!suggestions) {
+    let matches = catalog;
+    model = "gte-small";
+    try {
+      // A cold model download must not hold up filtered catalog results.
+      const deadline = AbortSignal.timeout(15000);
+      matches = await Promise.race([
+        rankCatalog(catalog, pet, deadline),
+        new Promise<never>((_, reject) => {
+          deadline.addEventListener("abort", () => reject(deadline.reason), { once: true });
+        }),
+      ]);
+    } catch (error) {
+      console.warn("Local embeddings unavailable:", String(error).slice(0, 180));
+      model = "catalog-filter";
+    }
+    suggestions = {
+      summary: model === "gte-small"
+        ? `Ranked by similarity to ${pet.name}'s profile and preferences using local AI.`
+        : "AI ranking unavailable. Showing catalog matches by species and listed ingredients.",
+      recommendations: matches.slice(0, 3).map((product) => ({
+        product_id: product.id,
+        reason: `Listed for ${pet.species.toLowerCase()}s. Ingredients include ${
+          product.ingredients.slice(0, 120)
+        }.`,
+        limitations:
+          "Check the label for life stage, portions and allergens. Ingredient lists may be incomplete.",
+      })),
+    };
   }
 
   // Validate product IDs strictly & perform independent deterministic allergy checks
   const seenIds = new Set<string>();
   const validated: ValidatedRecommendation[] = [];
 
-  for (const item of geminiPayload.recommendations) {
-    const productId = typeof item.product_id === "string" ? item.product_id.trim() : "";
+  for (const item of suggestions.recommendations) {
+    const productId = typeof item?.product_id === "string" ? item.product_id.trim() : "";
     if (!productId || seenIds.has(productId)) continue;
 
     const realProduct = productMap.get(productId);
@@ -325,16 +393,14 @@ Deno.serve(async (req: Request) => {
       stock_quantity: realProduct.stock_quantity,
       ingredients: realProduct.ingredients,
       nutritional_information: realProduct.nutritional_information,
-      reason:
-        typeof item.reason === "string" && item.reason.trim()
-          ? item.reason.trim()
-          : "Selected from the approved catalog based on your pet profile.",
-      limitations:
-        typeof item.limitations === "string" && item.limitations.trim()
-          ? item.limitations.trim()
-          : ingredientsUnknown
-            ? "Ingredients are not listed; suitability cannot be confirmed."
-            : "Always check the physical product label before feeding.",
+      reason: typeof item.reason === "string" && item.reason.trim()
+        ? item.reason.trim()
+        : "Selected from the approved catalog based on your pet profile.",
+      limitations: typeof item.limitations === "string" && item.limitations.trim()
+        ? item.limitations.trim()
+        : ingredientsUnknown
+        ? "Ingredients are not listed; suitability cannot be confirmed."
+        : "Always check the physical product label before feeding.",
       allergy_warnings: warnings,
       has_allergy_conflict: warnings.some((w) => w.startsWith("Potential allergy conflict")),
       ingredients_unknown: ingredientsUnknown,
@@ -344,12 +410,11 @@ Deno.serve(async (req: Request) => {
   }
 
   const resultRecord = {
-    summary:
-      geminiPayload.summary ||
+    summary: suggestions.summary ||
       `Generated ${validated.length} recommendation(s) from approved Petopia products for ${pet.name}.`,
     pet_allergies_checked: allergyTokens,
     recommendations: validated,
-    model: geminiModel,
+    model,
     generated_at: new Date().toISOString(),
   };
 

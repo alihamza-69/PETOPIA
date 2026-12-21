@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext'
 export function PublicLayout() {
   const { user, profile } = useAuth()
   const { itemCount } = useCart()
+  const showCart = profile?.role !== 'vendor'
   const [menuOpen, setMenuOpen] = useState(false)
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -18,9 +19,7 @@ export function PublicLayout() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white">
-              P
-            </span>
+            <img src="/petopia.svg" alt="" width="38" height="38" />
             <span className="text-xl font-bold tracking-tight text-slate-900">Petopia</span>
           </Link>
 
@@ -34,9 +33,9 @@ export function PublicLayout() {
             <NavLink to="/about" className={navLinkClass}>
               About
             </NavLink>
-            <NavLink to="/owner/cart" className={navLinkClass}>
+            {showCart && <NavLink to="/owner/cart" className={navLinkClass}>
               Cart{itemCount > 0 ? ` (${itemCount})` : ''}
-            </NavLink>
+            </NavLink>}
           </nav>
 
           <div className="hidden items-center gap-2.5 md:flex">
@@ -59,7 +58,7 @@ export function PublicLayout() {
                   to="/register"
                   className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
                 >
-                  Register
+                  Sign up
                 </Link>
               </>
             )}
@@ -69,6 +68,7 @@ export function PublicLayout() {
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 md:hidden"
+            aria-expanded={menuOpen}
             aria-label="Toggle navigation menu"
           >
             {menuOpen ? 'Close' : 'Menu'}
@@ -87,9 +87,9 @@ export function PublicLayout() {
               <Link to="/about" onClick={() => setMenuOpen(false)} className="text-sm font-medium text-slate-800">
                 About
               </Link>
-              <Link to="/owner/cart" onClick={() => setMenuOpen(false)} className="text-sm font-medium text-slate-800">
+              {showCart && <Link to="/owner/cart" onClick={() => setMenuOpen(false)} className="text-sm font-medium text-slate-800">
                 Cart{itemCount > 0 ? ` (${itemCount})` : ''}
-              </Link>
+              </Link>}
               <hr className="border-slate-200" />
               {user ? (
                 <Link
@@ -113,7 +113,7 @@ export function PublicLayout() {
                     onClick={() => setMenuOpen(false)}
                     className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-medium text-white"
                   >
-                    Register
+                    Sign up
                   </Link>
                 </div>
               )}
@@ -122,7 +122,7 @@ export function PublicLayout() {
         )}
       </header>
 
-      <main className="flex-1">
+      <main className="flex-1 bg-slate-50">
         <Outlet />
       </main>
 
@@ -131,7 +131,7 @@ export function PublicLayout() {
           <div>
             <p className="font-semibold text-slate-900">Petopia</p>
             <p className="text-xs text-slate-500">
-              AI-Powered Pet Nutrition &amp; Organic Marketplace — University FYP
+              Pet nutrition &amp; food marketplace
             </p>
           </div>
           <p className="max-w-md text-xs text-slate-500">

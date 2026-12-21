@@ -57,6 +57,11 @@ mobile/linux/flutter/ephemeral/
 mobile/macos/Flutter/ephemeral/
 
 # Supabase local state
+*.apk
+*.aab
+*.pfx
+.vercel/
+web/.vercel/
 supabase/.branches/
 supabase/.temp/
 

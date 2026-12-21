@@ -1,6 +1,5 @@
 # Petopia Supabase Configuration
 # Local CLI configuration for migrations and Edge Functions.
-# Link your existing project in Phase 2 using: supabase link --project-ref <your-project-ref>
 
 project_id = "petopia"
 
@@ -20,6 +19,13 @@ enabled = true
 site_url = "http://localhost:5173"
 additional_redirect_urls = ["http://localhost:5173/**"]
 enable_signup = true
+
+# Local test accounts can sign in without sending confirmation emails.
+[auth.email]
+enable_confirmations = false
+
+[edge_runtime]
+policy = "oneshot"
 
 [functions.ai-recommendation]
 verify_jwt = true

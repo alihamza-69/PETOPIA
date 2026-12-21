@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { isSupabaseConfigured } from './services/supabase'
@@ -36,6 +37,18 @@ import {
   AdminVendorsPage,
 } from './pages/admin/AdminPages'
 
+function PageNavigation() {
+  const { pathname } = useLocation()
+  const navigation = useNavigationType()
+  useEffect(() => {
+    if (navigation !== 'POP') window.scrollTo(0, 0)
+    const segment = pathname.split('/').filter(Boolean).pop()
+    const name = pathname.startsWith('/marketplace/') ? 'Product details' : segment?.replace(/-/g, ' ')
+    document.title = name ? name[0].toUpperCase() + name.slice(1) + ' · Petopia' : 'Petopia · Cat & dog nutrition'
+  }, [pathname, navigation])
+  return null
+}
+
 export function App() {
   if (!isSupabaseConfigured) {
     return (
@@ -54,6 +67,7 @@ export function App() {
 
   return (
     <BrowserRouter>
+      <PageNavigation />
       <AuthProvider>
         <CartProvider>
           <Routes>

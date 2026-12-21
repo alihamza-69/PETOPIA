@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
@@ -26,6 +26,7 @@ class _PetsScreenState extends State<PetsScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -71,79 +72,77 @@ class _PetsScreenState extends State<PetsScreen> {
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
-                ? Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: NoticeBanner(_error!, isError: true),
-                  )
-                : _pets.isEmpty
-                    ? EmptyMessage(
-                        title: 'No pets added yet',
-                        subtitle:
-                            'Add your cat or dog to use AI nutrition recommendations.',
-                        action: FilledButton(
-                          onPressed: () => _openForm(),
-                          child: const Text('Add Pet'),
-                        ),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-                        itemCount: _pets.length,
-                        separatorBuilder: (_, __) =>
-                            const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final pet = _pets[index];
-                          final url = _signedUrls[pet.id];
-                          return Card(
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.all(12),
-                              leading: CircleAvatar(
-                                radius: 28,
-                                backgroundColor: const Color(0xFFEFF6FF),
-                                backgroundImage:
-                                    url != null ? NetworkImage(url) : null,
-                                child: url == null
-                                    ? const Icon(Icons.pets,
-                                        color: AppTheme.primaryBlue)
-                                    : null,
-                              ),
-                              title: Text(
-                                '${pet.name} (${pet.species})',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              subtitle: Text(
-                                '${pet.breed.isEmpty ? "Mixed" : pet.breed} · ${pet.age}y · ${pet.weight}kg'
-                                '${pet.allergies.isNotEmpty ? "\nAllergies: ${pet.allergies}" : ""}',
-                              ),
-                              trailing: PopupMenuButton<String>(
-                                onSelected: (value) async {
-                                  if (value == 'edit') {
-                                    _openForm(pet);
-                                  } else if (value == 'delete') {
-                                    try {
-                                      await ApiService.instance
-                                          .deletePet(pet.id);
-                                      _load();
-                                    } catch (e) {
-                                      if (mounted) {
-                                        showToast(context, friendlyError(e),
-                                            isError: true);
-                                      }
-                                    }
-                                  }
-                                },
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(
-                                      value: 'edit', child: Text('Edit')),
-                                  PopupMenuItem(
-                                      value: 'delete', child: Text('Delete')),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
+            ? Padding(
+                padding: const EdgeInsets.all(16),
+                child: NoticeBanner(_error!, isError: true),
+              )
+            : _pets.isEmpty
+            ? EmptyMessage(
+                title: 'No pets added yet',
+                subtitle:
+                    'Add your cat or dog to use AI nutrition recommendations.',
+                action: FilledButton(
+                  onPressed: () => _openForm(),
+                  child: const Text('Add Pet'),
+                ),
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+                itemCount: _pets.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final pet = _pets[index];
+                  final url = _signedUrls[pet.id];
+                  return Card(
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(12),
+                      leading: CircleAvatar(
+                        radius: 28,
+                        backgroundColor: const Color(0xFFEFF6FF),
+                        backgroundImage: url != null ? NetworkImage(url) : null,
+                        child: url == null
+                            ? const Icon(
+                                Icons.pets,
+                                color: AppTheme.primaryBlue,
+                              )
+                            : null,
                       ),
+                      title: Text(
+                        '${pet.name} (${pet.species})',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        '${pet.breed.isEmpty ? "Mixed" : pet.breed} · ${pet.age}y · ${pet.weight}kg'
+                        '${pet.allergies.isNotEmpty ? "\nAllergies: ${pet.allergies}" : ""}',
+                      ),
+                      trailing: PopupMenuButton<String>(
+                        onSelected: (value) async {
+                          if (value == 'edit') {
+                            _openForm(pet);
+                          } else if (value == 'delete') {
+                            try {
+                              await ApiService.instance.deletePet(pet.id);
+                              _load();
+                            } catch (e) {
+                              if (mounted && context.mounted) {
+                                showToast(
+                                  context,
+                                  friendlyError(e),
+                                  isError: true,
+                                );
+                              }
+                            }
+                          }
+                        },
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'edit', child: Text('Edit')),
+                          PopupMenuItem(value: 'delete', child: Text('Delete')),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
       ),
     );
   }
@@ -206,22 +205,19 @@ class _PetFormSheetState extends State<_PetFormSheet> {
           file: _pickedImage!,
         );
       }
-      await ApiService.instance.savePet(
-        {
-          'name': _nameCtrl.text.trim(),
-          'species': _species,
-          'breed': _breedCtrl.text.trim(),
-          'age': double.parse(_ageCtrl.text.trim()),
-          'weight': double.parse(_weightCtrl.text.trim()),
-          'gender': _gender,
-          'allergies': _allergiesCtrl.text.trim(),
-          'dietary_preferences': _prefsCtrl.text.trim().isEmpty
-              ? null
-              : _prefsCtrl.text.trim(),
-          'image_url': imageUrl,
-        },
-        petId: widget.pet?.id,
-      );
+      await ApiService.instance.savePet({
+        'name': _nameCtrl.text.trim(),
+        'species': _species,
+        'breed': _breedCtrl.text.trim(),
+        'age': double.parse(_ageCtrl.text.trim()),
+        'weight': double.parse(_weightCtrl.text.trim()),
+        'gender': _gender,
+        'allergies': _allergiesCtrl.text.trim(),
+        'dietary_preferences': _prefsCtrl.text.trim().isEmpty
+            ? null
+            : _prefsCtrl.text.trim(),
+        'image_url': imageUrl,
+      }, petId: widget.pet?.id);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) showToast(context, friendlyError(e), isError: true);
@@ -234,7 +230,11 @@ class _PetFormSheetState extends State<_PetFormSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+        16,
+        16,
+        16,
+        MediaQuery.of(context).viewInsets.bottom + 16,
+      ),
       child: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -244,8 +244,10 @@ class _PetFormSheetState extends State<_PetFormSheet> {
             children: [
               Text(
                 widget.pet == null ? 'Add Pet' : 'Edit Pet',
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -276,9 +278,13 @@ class _PetFormSheetState extends State<_PetFormSheet> {
                       items: const [
                         DropdownMenuItem(value: 'Male', child: Text('Male')),
                         DropdownMenuItem(
-                            value: 'Female', child: Text('Female')),
+                          value: 'Female',
+                          child: Text('Female'),
+                        ),
                         DropdownMenuItem(
-                            value: 'Unknown', child: Text('Unknown')),
+                          value: 'Unknown',
+                          child: Text('Unknown'),
+                        ),
                       ],
                       onChanged: (v) => setState(() => _gender = v ?? 'Male'),
                     ),
@@ -296,15 +302,15 @@ class _PetFormSheetState extends State<_PetFormSheet> {
                   Expanded(
                     child: TextFormField(
                       controller: _ageCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration:
-                          const InputDecoration(labelText: 'Age (years)'),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Age (years)',
+                      ),
                       validator: (v) {
                         final n = double.tryParse(v ?? '');
-                        return (n == null || n < 0 || n > 40)
-                            ? '0–40'
-                            : null;
+                        return (n == null || n < 0 || n > 40) ? '0–40' : null;
                       },
                     ),
                   ),
@@ -312,10 +318,12 @@ class _PetFormSheetState extends State<_PetFormSheet> {
                   Expanded(
                     child: TextFormField(
                       controller: _weightCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration:
-                          const InputDecoration(labelText: 'Weight (kg)'),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Weight (kg)',
+                      ),
                       validator: (v) {
                         final n = double.tryParse(v ?? '');
                         return (n == null || n <= 0 || n > 150)
@@ -330,25 +338,30 @@ class _PetFormSheetState extends State<_PetFormSheet> {
               TextFormField(
                 controller: _allergiesCtrl,
                 decoration: const InputDecoration(
-                    labelText: 'Allergies (comma-separated)'),
+                  labelText: 'Allergies (comma-separated)',
+                ),
               ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: _prefsCtrl,
                 decoration: const InputDecoration(
-                    labelText: 'Dietary preferences (optional)'),
+                  labelText: 'Dietary preferences (optional)',
+                ),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () async {
-                  final file = await ImagePicker()
-                      .pickImage(source: ImageSource.gallery);
+                  final file = await ImagePicker().pickImage(
+                    source: ImageSource.gallery,
+                  );
                   if (file != null) setState(() => _pickedImage = file);
                 },
                 icon: const Icon(Icons.photo_library_outlined),
-                label: Text(_pickedImage != null
-                    ? 'Selected: ${_pickedImage!.name}'
-                    : 'Choose Pet Photo'),
+                label: Text(
+                  _pickedImage != null
+                      ? 'Selected: ${_pickedImage!.name}'
+                      : 'Choose Pet Photo',
+                ),
               ),
               const SizedBox(height: 14),
               FilledButton(
@@ -387,6 +400,7 @@ class _AiRecommendationsScreenState extends State<AiRecommendationsScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -422,7 +436,7 @@ class _AiRecommendationsScreenState extends State<AiRecommendationsScreen> {
     try {
       await ApiService.instance.generateRecommendation(petId);
       await _load();
-      if (mounted) showToast(context, 'AI recommendations generated.');
+      if (mounted) showToast(context, 'Matches saved to your history.');
     } catch (e) {
       if (mounted) setState(() => _error = friendlyError(e));
     } finally {
@@ -450,10 +464,12 @@ class _AiRecommendationsScreenState extends State<AiRecommendationsScreen> {
                   initialValue: _selectedPetId,
                   decoration: const InputDecoration(labelText: 'Select pet'),
                   items: _pets
-                      .map((p) => DropdownMenuItem(
-                            value: p.id,
-                            child: Text('${p.name} (${p.species})'),
-                          ))
+                      .map(
+                        (p) => DropdownMenuItem(
+                          value: p.id,
+                          child: Text('${p.name} (${p.species})'),
+                        ),
+                      )
                       .toList(),
                   onChanged: _pets.isEmpty
                       ? null
@@ -461,12 +477,13 @@ class _AiRecommendationsScreenState extends State<AiRecommendationsScreen> {
                 ),
                 const SizedBox(height: 12),
                 FilledButton.icon(
-                  onPressed:
-                      _selectedPetId == null || _generating ? null : _generate,
+                  onPressed: _selectedPetId == null || _generating
+                      ? null
+                      : _generate,
                   icon: const Icon(Icons.auto_awesome),
-                  label: Text(_generating
-                      ? 'Generating...'
-                      : 'Generate Recommendations'),
+                  label: Text(
+                    _generating ? 'Generating...' : 'Generate Recommendations',
+                  ),
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -530,15 +547,18 @@ class _AiRecommendationsScreenState extends State<AiRecommendationsScreen> {
                                     child: Text(
                                       item.name,
                                       style: const TextStyle(
-                                          fontWeight: FontWeight.w600),
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                   Text(formatPrice(item.price)),
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Text(item.reason,
-                                  style: const TextStyle(fontSize: 12)),
+                              Text(
+                                item.reason,
+                                style: const TextStyle(fontSize: 12),
+                              ),
                               for (final w in item.allergyWarnings) ...[
                                 const SizedBox(height: 4),
                                 Text(
@@ -554,29 +574,38 @@ class _AiRecommendationsScreenState extends State<AiRecommendationsScreen> {
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: TextButton(
-                                  onPressed: item.hasAllergyConflict ||
+                                  onPressed:
+                                      item.hasAllergyConflict ||
                                           item.stockQuantity <= 0
                                       ? null
                                       : () {
-                                          widget.cart.addProduct(Product(
-                                            id: item.productId,
-                                            vendorId: '',
-                                            categoryId: '',
-                                            name: item.name,
-                                            description: '',
-                                            ingredients: item.ingredients,
-                                            nutritionalInformation: '',
-                                            price: item.price,
-                                            stockQuantity: item.stockQuantity,
-                                            imageUrl: item.imageUrl,
-                                            approvalStatus: 'approved',
-                                          ));
-                                          showToast(context,
-                                              'Added "${item.name}" to cart.');
+                                          final added = widget.cart.addProduct(
+                                            Product(
+                                              id: item.productId,
+                                              vendorId: '',
+                                              categoryId: '',
+                                              name: item.name,
+                                              description: '',
+                                              ingredients: item.ingredients,
+                                              nutritionalInformation: '',
+                                              price: item.price,
+                                              stockQuantity: item.stockQuantity,
+                                              imageUrl: item.imageUrl,
+                                              approvalStatus: 'approved',
+                                            ),
+                                          );
+                                          showToast(
+                                            context,
+                                            added
+                                                ? 'Added "${item.name}" to cart.'
+                                                : 'Cannot add more of this item.',
+                                          );
                                         },
-                                  child: Text(item.hasAllergyConflict
-                                      ? 'Blocked (Allergy)'
-                                      : 'Add to Cart'),
+                                  child: Text(
+                                    item.hasAllergyConflict
+                                        ? 'Blocked (Allergy)'
+                                        : 'Add to Cart',
+                                  ),
                                 ),
                               ),
                             ],
@@ -610,7 +639,6 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   final _addressCtrl = TextEditingController();
-  bool _placing = false;
 
   @override
   void dispose() {
@@ -623,22 +651,19 @@ class _CartScreenState extends State<CartScreen> {
       showToast(context, 'Enter a delivery address.', isError: true);
       return;
     }
-    setState(() => _placing = true);
+    final address = _addressCtrl.text.trim();
     try {
-      await ApiService.instance.placeOrderCod(
-        deliveryAddress: _addressCtrl.text,
-        items: widget.cart.items,
-      );
-      widget.cart.clear();
-      _addressCtrl.clear();
-      if (mounted) {
-        showToast(context, 'COD order placed successfully!');
-        widget.onOrderPlaced();
-      }
+      final placed = await widget.cart.checkout((items) async {
+        await ApiService.instance.placeOrderCod(
+          deliveryAddress: address,
+          items: items,
+        );
+      });
+      if (!mounted || !placed) return;
+      showToast(context, 'Order placed. Pay in cash on delivery.');
+      widget.onOrderPlaced();
     } catch (e) {
       if (mounted) showToast(context, friendlyError(e), isError: true);
-    } finally {
-      if (mounted) setState(() => _placing = false);
     }
   }
 
@@ -667,15 +692,33 @@ class _CartScreenState extends State<CartScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.remove_circle_outline),
-                          onPressed: () => widget.cart.updateQuantity(
-                              item.productId, item.quantity - 1),
+                          tooltip: item.quantity == 1
+                              ? 'Remove'
+                              : 'Decrease quantity',
+                          icon: Icon(
+                            item.quantity == 1
+                                ? Icons.delete_outline
+                                : Icons.remove_circle_outline,
+                          ),
+                          onPressed: widget.cart.placing
+                              ? null
+                              : () => widget.cart.updateQuantity(
+                                  item.productId,
+                                  item.quantity - 1,
+                                ),
                         ),
                         Text('${item.quantity}'),
                         IconButton(
+                          tooltip: 'Increase quantity',
                           icon: const Icon(Icons.add_circle_outline),
-                          onPressed: () => widget.cart.updateQuantity(
-                              item.productId, item.quantity + 1),
+                          onPressed:
+                              widget.cart.placing ||
+                                  item.quantity >= item.stockQuantity
+                              ? null
+                              : () => widget.cart.updateQuantity(
+                                  item.productId,
+                                  item.quantity + 1,
+                                ),
                         ),
                       ],
                     ),
@@ -693,27 +736,36 @@ class _CartScreenState extends State<CartScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Total (COD)',
-                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        const Text(
+                          'Total (COD)',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         Text(
                           formatPrice(widget.cart.totalAmount),
                           style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.bold),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: _addressCtrl,
+                      enabled: !widget.cart.placing,
                       maxLines: 2,
-                      decoration:
-                          const InputDecoration(labelText: 'Delivery address'),
+                      decoration: const InputDecoration(
+                        labelText: 'Delivery address',
+                      ),
                     ),
                     const SizedBox(height: 12),
                     FilledButton(
-                      onPressed: _placing ? null : _checkout,
-                      child:
-                          Text(_placing ? 'Placing order...' : 'Place COD Order'),
+                      onPressed: widget.cart.placing ? null : _checkout,
+                      child: Text(
+                        widget.cart.placing
+                            ? 'Placing order...'
+                            : 'Place COD Order',
+                      ),
                     ),
                   ],
                 ),
@@ -745,6 +797,7 @@ class _OwnerOrdersScreenState extends State<OwnerOrdersScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -766,71 +819,72 @@ class _OwnerOrdersScreenState extends State<OwnerOrdersScreen> {
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: NoticeBanner(_error!, isError: true),
-                )
-              : _orders.isEmpty
-                  ? const EmptyMessage(
-                      title: 'No orders yet',
-                      subtitle: 'Placed COD orders will appear here.',
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: _orders.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (context, index) {
-                        final o = _orders[index];
-                        return Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+          ? Padding(
+              padding: const EdgeInsets.all(16),
+              child: NoticeBanner(_error!, isError: true),
+            )
+          : _orders.isEmpty
+          ? const EmptyMessage(
+              title: 'No orders yet',
+              subtitle: 'Placed COD orders will appear here.',
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: _orders.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final o = _orders[index];
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Order #${o.id.substring(0, 8)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            StatusChip(o.orderStatus),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${formatPrice(o.totalAmount)} · ${o.paymentMethod}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          o.deliveryAddress,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                        const Divider(height: 18),
+                        ...o.items.map(
+                          (i) => Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Order #${o.id.substring(0, 8)}',
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold),
-                                    ),
-                                    StatusChip(o.orderStatus),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
                                 Text(
-                                  '${formatPrice(o.totalAmount)} · ${o.paymentMethod}',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w600),
+                                  '${i.productName ?? "Item"} × ${i.quantity}',
                                 ),
-                                Text(
-                                  o.deliveryAddress,
-                                  style: const TextStyle(
-                                      fontSize: 12, color: Color(0xFF64748B)),
-                                ),
-                                const Divider(height: 18),
-                                ...o.items.map(
-                                  (i) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 4),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                            '${i.productName ?? "Item"} × ${i.quantity}'),
-                                        Text(formatPrice(i.subtotal)),
-                                      ],
-                                    ),
-                                  ),
-                                ),
+                                Text(formatPrice(i.subtotal)),
                               ],
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }
@@ -869,12 +923,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _save() async {
+    if (_nameCtrl.text.trim().isEmpty) {
+      showToast(context, 'Enter your name.', isError: true);
+      return;
+    }
     setState(() => _saving = true);
     try {
       await ApiService.instance.updateMyProfile(
         fullName: _nameCtrl.text,
         phone: _phoneCtrl.text,
       );
+      if (!mounted) return;
       widget.onUpdated();
       if (mounted) showToast(context, 'Profile updated.');
     } catch (e) {

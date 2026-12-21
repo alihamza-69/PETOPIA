@@ -22,7 +22,7 @@ React Website   Flutter Mobile App
         Edge Functions
    (ai-recommendation, etc.)
               |
-       Google Gemini API
+       gte-small / optional Gemini
               |
    Validated AI Results +
    Deterministic Allergy Check
@@ -33,8 +33,8 @@ React Website   Flutter Mobile App
 - **Web Frontend:** React, Vite, TypeScript, Tailwind CSS, `@supabase/supabase-js`
 - **Mobile Frontend:** Flutter, Dart, `supabase_flutter`
 - **Backend Platform:** Supabase (PostgreSQL, Auth, RLS, Storage, Edge Functions)
-- **AI Provider:** Google Gemini API (called server-side only via Edge Functions)
-- **Hosting / Demo:** Vercel (web), Flutter Android build (mobile), Postman (API testing)
+- **Product ranking** uses the Edge Runtime's local `gte-small` model or a configured Gemini API.
+- **Local demo** uses Vite on localhost, Supabase, Flutter for Android, and Postman for API testing.
 
 ## Key Architectural Decisions
 

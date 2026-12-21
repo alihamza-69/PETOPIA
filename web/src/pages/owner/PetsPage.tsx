@@ -102,6 +102,7 @@ export function PetsPage() {
     setError(null)
     setNotice(null)
 
+    if (!form.name.trim()) return setError('Enter your pet’s name.')
     const ageNum = Number(form.age)
     const weightNum = Number(form.weight)
     if (Number.isNaN(ageNum) || ageNum < 0 || ageNum > 40) {

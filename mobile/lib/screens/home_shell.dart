@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/models.dart';
 import '../state/cart_controller.dart';
 import 'admin_screens.dart';
@@ -26,6 +26,17 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  bool _signingOut = false;
+
+  Future<void> _signOut() async {
+    if (_signingOut) return;
+    setState(() => _signingOut = true);
+    try {
+      await widget.onSignOut();
+    } finally {
+      if (mounted) setState(() => _signingOut = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,11 +56,26 @@ class _HomeShellState extends State<HomeShell> {
         const AdminOrdersScreen(),
       ];
       destinations = const [
-        NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Stats'),
-        NavigationDestination(icon: Icon(Icons.verified_outlined), label: 'Products'),
-        NavigationDestination(icon: Icon(Icons.storefront_outlined), label: 'Vendors'),
-        NavigationDestination(icon: Icon(Icons.category_outlined), label: 'Categories'),
-        NavigationDestination(icon: Icon(Icons.receipt_long_outlined), label: 'Orders'),
+        NavigationDestination(
+          icon: Icon(Icons.dashboard_outlined),
+          label: 'Stats',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.verified_outlined),
+          label: 'Products',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.storefront_outlined),
+          label: 'Vendors',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.category_outlined),
+          label: 'Categories',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.receipt_long_outlined),
+          label: 'Orders',
+        ),
       ];
     } else if (role == 'vendor') {
       titles = ['My Products', 'Orders', 'Store Profile'];
@@ -59,8 +85,14 @@ class _HomeShellState extends State<HomeShell> {
         const VendorProfileScreen(),
       ];
       destinations = const [
-        NavigationDestination(icon: Icon(Icons.inventory_2_outlined), label: 'Products'),
-        NavigationDestination(icon: Icon(Icons.receipt_long_outlined), label: 'Orders'),
+        NavigationDestination(
+          icon: Icon(Icons.inventory_2_outlined),
+          label: 'Products',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.receipt_long_outlined),
+          label: 'Orders',
+        ),
         NavigationDestination(icon: Icon(Icons.store_outlined), label: 'Store'),
       ];
     } else {
@@ -69,7 +101,10 @@ class _HomeShellState extends State<HomeShell> {
         MarketplaceScreen(cart: widget.cart),
         const PetsScreen(),
         AiRecommendationsScreen(cart: widget.cart),
-        CartScreen(cart: widget.cart, onOrderPlaced: () => setState(() => _index = 4)),
+        CartScreen(
+          cart: widget.cart,
+          onOrderPlaced: () => setState(() => _index = 4),
+        ),
         const OwnerOrdersScreen(),
       ];
       destinations = [
@@ -129,12 +164,16 @@ class _HomeShellState extends State<HomeShell> {
           IconButton(
             tooltip: 'Log out',
             icon: const Icon(Icons.logout),
-            onPressed: () async => widget.onSignOut(),
+            onPressed: _signingOut ? null : _signOut,
           ),
         ],
       ),
       body: pages[_index],
       bottomNavigationBar: NavigationBar(
+        labelBehavior:
+            MediaQuery.sizeOf(context).width < 360 && destinations.length > 3
+            ? NavigationDestinationLabelBehavior.onlyShowSelected
+            : NavigationDestinationLabelBehavior.alwaysShow,
         selectedIndex: _index,
         onDestinationSelected: (idx) => setState(() => _index = idx),
         destinations: destinations,

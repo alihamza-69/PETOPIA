@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
 import '../models/models.dart';
@@ -22,6 +22,7 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       final results = await Future.wait([
@@ -82,13 +83,15 @@ class _StatBox extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label,
-                style:
-                    const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+            ),
             const SizedBox(height: 6),
-            Text(value,
-                style:
-                    const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),
@@ -114,6 +117,7 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       final list = await ApiService.instance.fetchAllProducts();
@@ -167,77 +171,87 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _products.isEmpty
-              ? const EmptyMessage(
-                  title: 'No products',
-                  subtitle: 'Vendor submissions will appear here.',
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _products.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final p = _products[index];
-                    return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+          ? const EmptyMessage(
+              title: 'No products',
+              subtitle: 'Vendor submissions will appear here.',
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: _products.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final p = _products[index];
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(p.name,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold)),
+                            Expanded(
+                              child: Text(
+                                p.name,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
                                 ),
-                                StatusChip(p.approvalStatus),
-                              ],
+                              ),
                             ),
-                            Text(
-                              '${p.vendorName ?? "Vendor"} · ${formatPrice(p.price)}',
-                              style: const TextStyle(
-                                  fontSize: 12, color: Color(0xFF64748B)),
+                            StatusChip(p.approvalStatus),
+                          ],
+                        ),
+                        Text(
+                          '${p.vendorName ?? "Vendor"} · ${formatPrice(p.price)}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Ingredients: ${p.ingredients}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () => _rejectDialog(p),
+                              child: const Text('Reject'),
                             ),
-                            const SizedBox(height: 4),
-                            Text('Ingredients: ${p.ingredients}',
-                                style: const TextStyle(fontSize: 12)),
-                            const SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                TextButton(
-                                  onPressed: () => _rejectDialog(p),
-                                  child: const Text('Reject'),
-                                ),
-                                FilledButton(
-                                  onPressed: () async {
-                                    try {
-                                      await ApiService.instance.reviewProduct(
-                                        productId: p.id,
-                                        status: 'approved',
-                                      );
-                                      if (mounted) {
-                                        showToast(context, 'Product approved.');
-                                      }
-                                      _load();
-                                    } catch (e) {
-                                      if (mounted) {
-                                        showToast(context, friendlyError(e),
-                                            isError: true);
-                                      }
-                                    }
-                                  },
-                                  child: const Text('Approve'),
-                                ),
-                              ],
+                            FilledButton(
+                              onPressed: () async {
+                                try {
+                                  await ApiService.instance.reviewProduct(
+                                    productId: p.id,
+                                    status: 'approved',
+                                  );
+                                  if (mounted && context.mounted) {
+                                    showToast(context, 'Product approved.');
+                                  }
+                                  _load();
+                                } catch (e) {
+                                  if (mounted && context.mounted) {
+                                    showToast(
+                                      context,
+                                      friendlyError(e),
+                                      isError: true,
+                                    );
+                                  }
+                                }
+                              },
+                              child: const Text('Approve'),
                             ),
                           ],
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }
@@ -260,6 +274,7 @@ class _AdminVendorsScreenState extends State<AdminVendorsScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       final list = await ApiService.instance.fetchAllVendors();
@@ -276,83 +291,98 @@ class _AdminVendorsScreenState extends State<AdminVendorsScreen> {
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _vendors.isEmpty
-              ? const EmptyMessage(
-                  title: 'No vendors yet',
-                  subtitle: 'Vendor profiles will appear here for review.',
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _vendors.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final v = _vendors[index];
-                    return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+          ? const EmptyMessage(
+              title: 'No vendors yet',
+              subtitle: 'Vendor profiles will appear here for review.',
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: _vendors.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final v = _vendors[index];
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(v.businessName,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold)),
+                            Expanded(
+                              child: Text(
+                                v.businessName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
                                 ),
-                                StatusChip(v.approvalStatus),
-                              ],
+                              ),
                             ),
-                            Text(v.businessDescription,
-                                style: const TextStyle(fontSize: 12)),
-                            const SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                TextButton(
-                                  onPressed: () async {
-                                    try {
-                                      await ApiService.instance
-                                          .reviewVendor(v.id, 'rejected');
-                                      if (mounted) {
-                                        showToast(context, 'Vendor rejected.');
-                                      }
-                                      _load();
-                                    } catch (e) {
-                                      if (mounted) {
-                                        showToast(context, friendlyError(e),
-                                            isError: true);
-                                      }
-                                    }
-                                  },
-                                  child: const Text('Reject'),
-                                ),
-                                FilledButton(
-                                  onPressed: () async {
-                                    try {
-                                      await ApiService.instance
-                                          .reviewVendor(v.id, 'approved');
-                                      if (mounted) {
-                                        showToast(context, 'Vendor approved.');
-                                      }
-                                      _load();
-                                    } catch (e) {
-                                      if (mounted) {
-                                        showToast(context, friendlyError(e),
-                                            isError: true);
-                                      }
-                                    }
-                                  },
-                                  child: const Text('Approve'),
-                                ),
-                              ],
+                            StatusChip(v.approvalStatus),
+                          ],
+                        ),
+                        Text(
+                          v.businessDescription,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () async {
+                                try {
+                                  await ApiService.instance.reviewVendor(
+                                    v.id,
+                                    'rejected',
+                                  );
+                                  if (mounted && context.mounted) {
+                                    showToast(context, 'Vendor rejected.');
+                                  }
+                                  _load();
+                                } catch (e) {
+                                  if (mounted && context.mounted) {
+                                    showToast(
+                                      context,
+                                      friendlyError(e),
+                                      isError: true,
+                                    );
+                                  }
+                                }
+                              },
+                              child: const Text('Reject'),
+                            ),
+                            FilledButton(
+                              onPressed: () async {
+                                try {
+                                  await ApiService.instance.reviewVendor(
+                                    v.id,
+                                    'approved',
+                                  );
+                                  if (mounted && context.mounted) {
+                                    showToast(context, 'Vendor approved.');
+                                  }
+                                  _load();
+                                } catch (e) {
+                                  if (mounted && context.mounted) {
+                                    showToast(
+                                      context,
+                                      friendlyError(e),
+                                      isError: true,
+                                    );
+                                  }
+                                }
+                              },
+                              child: const Text('Approve'),
                             ),
                           ],
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }
@@ -375,6 +405,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       final list = await ApiService.instance.fetchCategories();
@@ -395,21 +426,25 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Name')),
+              controller: nameCtrl,
+              decoration: const InputDecoration(labelText: 'Name'),
+            ),
             const SizedBox(height: 10),
             TextField(
-                controller: descCtrl,
-                decoration: const InputDecoration(labelText: 'Description')),
+              controller: descCtrl,
+              decoration: const InputDecoration(labelText: 'Description'),
+            ),
           ],
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Save')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
@@ -446,8 +481,10 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                 final c = _categories[index];
                 return Card(
                   child: ListTile(
-                    title: Text(c.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    title: Text(
+                      c.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     subtitle: Text(c.description),
                     trailing: IconButton(
                       icon: const Icon(Icons.delete_outline),
@@ -456,7 +493,7 @@ class _AdminCategoriesScreenState extends State<AdminCategoriesScreen> {
                           await ApiService.instance.deleteCategory(c.id);
                           _load();
                         } catch (e) {
-                          if (mounted) {
+                          if (mounted && context.mounted) {
                             showToast(context, friendlyError(e), isError: true);
                           }
                         }
@@ -496,6 +533,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       final list = await ApiService.instance.fetchVisibleOrders();
@@ -512,69 +550,81 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _orders.isEmpty
-              ? const EmptyMessage(
-                  title: 'No orders yet',
-                  subtitle: 'Platform orders will appear here.',
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _orders.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final o = _orders[index];
-                    return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+          ? const EmptyMessage(
+              title: 'No orders yet',
+              subtitle: 'Platform orders will appear here.',
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: _orders.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final o = _orders[index];
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  '#${o.id.substring(0, 8)} · ${formatPrice(o.totalAmount)}',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                StatusChip(o.orderStatus),
-                              ],
+                            Text(
+                              '#${o.id.substring(0, 8)} · ${formatPrice(o.totalAmount)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                            Text(o.customerName ?? '',
-                                style: const TextStyle(
-                                    fontSize: 12, color: Color(0xFF64748B))),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              initialValue: o.orderStatus,
-                              decoration: const InputDecoration(
-                                  labelText: 'Order status'),
-                              items: _statuses
-                                  .map((s) => DropdownMenuItem(
-                                      value: s, child: Text(s)))
-                                  .toList(),
-                              onChanged: (status) async {
-                                if (status == null) return;
-                                try {
-                                  await ApiService.instance
-                                      .updateOrderStatus(o.id, status);
-                                  if (mounted) {
-                                    showToast(
-                                        context, 'Order updated to $status.');
-                                  }
-                                  _load();
-                                } catch (e) {
-                                  if (mounted) {
-                                    showToast(context, friendlyError(e),
-                                        isError: true);
-                                  }
-                                }
-                              },
-                            ),
+                            StatusChip(o.orderStatus),
                           ],
                         ),
-                      ),
-                    );
-                  },
-                ),
+                        Text(
+                          o.customerName ?? '',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        DropdownButtonFormField<String>(
+                          initialValue: o.orderStatus,
+                          decoration: const InputDecoration(
+                            labelText: 'Order status',
+                          ),
+                          items: _statuses
+                              .map(
+                                (s) =>
+                                    DropdownMenuItem(value: s, child: Text(s)),
+                              )
+                              .toList(),
+                          onChanged: (status) async {
+                            if (status == null) return;
+                            try {
+                              await ApiService.instance.updateOrderStatus(
+                                o.id,
+                                status,
+                              );
+                              if (mounted && context.mounted) {
+                                showToast(context, 'Order updated to $status.');
+                              }
+                              _load();
+                            } catch (e) {
+                              if (mounted && context.mounted) {
+                                showToast(
+                                  context,
+                                  friendlyError(e),
+                                  isError: true,
+                                );
+                              }
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }

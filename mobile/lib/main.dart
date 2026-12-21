@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/config.dart';
 import 'core/theme.dart';
@@ -14,6 +14,11 @@ Future<void> main() async {
   if (AppConfig.isConfigured) {
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
+      // Recovery links are opened by the web app, which cannot read a device PKCE verifier.
+      authOptions: const FlutterAuthClientOptions(
+        authFlowType: AuthFlowType.implicit,
+        detectSessionInUri: false,
+      ),
       publishableKey: AppConfig.supabasePublishableKey,
     );
   }
@@ -52,88 +57,96 @@ class _MissingConfigScreen extends StatelessWidget {
   }
 }
 
-class AuthGate extends StatefulWidget {
+class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
   @override
-  State<AuthGate> createState() => _AuthGateState();
+  Widget build(BuildContext context) {
+    final auth = Supabase.instance.client.auth;
+    return StreamBuilder<AuthState>(
+      stream: auth.onAuthStateChange,
+      builder: (context, snapshot) {
+        final user = auth.currentUser;
+        if (user == null) return const AuthScreen();
+        return _Account(key: ValueKey(user.id));
+      },
+    );
+  }
 }
 
-class _AuthGateState extends State<AuthGate> {
-  final CartController _cart = CartController();
-  Future<UserProfile?>? _profileFuture;
+// A session change must discard the previous user's navigation, cart and profile.
+class _Account extends StatefulWidget {
+  const _Account({super.key});
 
   @override
-  void initState() {
-    super.initState();
-    _loadProfileIfSignedIn();
+  State<_Account> createState() => _AccountState();
+}
+
+class _AccountState extends State<_Account> {
+  final _cart = CartController();
+  late Future<UserProfile?> _profile = ApiService.instance.fetchMyProfile();
+
+  @override
+  void dispose() {
+    _cart.dispose();
+    super.dispose();
   }
 
-  void _loadProfileIfSignedIn() {
-    if (Supabase.instance.client.auth.currentSession != null) {
-      _profileFuture = ApiService.instance.fetchMyProfile();
-    } else {
-      _profileFuture = null;
+  void _reload() {
+    if (mounted) {
+      setState(() => _profile = ApiService.instance.fetchMyProfile());
+    }
+  }
+
+  Future<void> _signOut() async {
+    try {
+      await Supabase.instance.client.auth.signOut(scope: SignOutScope.local);
+    } catch (_) {
+      if (mounted) {
+        showToast(
+          context,
+          'Could not log out. Please try again.',
+          isError: true,
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<AuthState>(
-      stream: Supabase.instance.client.auth.onAuthStateChange,
+    return FutureBuilder<UserProfile?>(
+      future: _profile,
       builder: (context, snapshot) {
-        final session = Supabase.instance.client.auth.currentSession;
-        if (session == null) {
-          _profileFuture = null;
-          return AuthScreen(
-            onAuthenticated: () => setState(_loadProfileIfSignedIn),
+        final profile = snapshot.data;
+        if (profile == null &&
+            snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
           );
         }
-
-        _profileFuture ??= ApiService.instance.fetchMyProfile();
-        return FutureBuilder<UserProfile?>(
-          future: _profileFuture,
-          builder: (context, profSnap) {
-            if (profSnap.connectionState == ConnectionState.waiting) {
-              return const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
-              );
-            }
-            final profile = profSnap.data;
-            if (profSnap.hasError || profile == null) {
-              return Scaffold(
-                body: EmptyMessage(
-                  title: 'Could not load profile',
-                  subtitle: profSnap.hasError
-                      ? 'Network or database error. Please retry.'
-                      : 'Please retry or sign out and log in again.',
-                  action: Wrap(
-                    spacing: 10,
-                    children: [
-                      FilledButton(
-                        onPressed: () => setState(_loadProfileIfSignedIn),
-                        child: const Text('Retry'),
-                      ),
-                      OutlinedButton(
-                        onPressed: () => Supabase.instance.client.auth.signOut(),
-                        child: const Text('Sign out'),
-                      ),
-                    ],
+        if (profile == null || snapshot.hasError) {
+          return Scaffold(
+            body: EmptyMessage(
+              title: 'Could not load profile',
+              subtitle: 'Check your connection and try again.',
+              action: Wrap(
+                spacing: 10,
+                children: [
+                  FilledButton(onPressed: _reload, child: const Text('Retry')),
+                  OutlinedButton(
+                    onPressed: _signOut,
+                    child: const Text('Log out'),
                   ),
-                ),
-              );
-            }
-            return HomeShell(
-              profile: profile,
-              cart: _cart,
-              onProfileUpdated: () => setState(_loadProfileIfSignedIn),
-              onSignOut: () async {
-                _cart.clear();
-                await Supabase.instance.client.auth.signOut();
-                if (mounted) setState(() => _profileFuture = null);
-              },
-            );
-          },
+                ],
+              ),
+            ),
+          );
+        }
+        return HomeShell(
+          profile: profile,
+          cart: _cart,
+          onProfileUpdated: _reload,
+          onSignOut: _signOut,
         );
       },
     );

@@ -38,8 +38,10 @@ const ADMIN_NAV: NavItem[] = [
 
 export function DashboardLayout() {
   const { profile, signOut } = useAuth()
-  const { itemCount, clearCart } = useCart()
+  const { itemCount } = useCart()
   const navigate = useNavigate()
+  const [signingOut, setSigningOut] = useState(false)
+  const [logoutFailed, setLogoutFailed] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const navItems =
@@ -50,9 +52,15 @@ export function DashboardLayout() {
         : OWNER_NAV
 
   const handleSignOut = async () => {
-    clearCart()
-    await signOut()
-    navigate('/')
+    setSigningOut(true)
+    setLogoutFailed(false)
+    try {
+      await signOut()
+      navigate('/', { replace: true })
+    } catch {
+      setSigningOut(false)
+      setLogoutFailed(true)
+    }
   }
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -70,15 +78,13 @@ export function DashboardLayout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:static lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:visible ${
+          sidebarOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">
-              P
-            </span>
+            <img src="/petopia.svg" alt="" width="34" height="34" />
             <span className="text-lg font-bold tracking-tight">Petopia</span>
           </Link>
           <button
@@ -118,12 +124,14 @@ export function DashboardLayout() {
               {profile?.role && <StatusBadge status={profile.role} />}
             </div>
           </div>
+          {logoutFailed && <p role="alert" className="mb-2 text-sm text-red-700">Couldn’t log out. Please retry.</p>}
           <button
             type="button"
+            disabled={signingOut}
             onClick={handleSignOut}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
-            Log out
+            {signingOut ? 'Logging out…' : 'Log out'}
           </button>
         </div>
       </aside>
@@ -132,6 +140,7 @@ export function DashboardLayout() {
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
           <button
             type="button"
+            aria-expanded={sidebarOpen}
             onClick={() => setSidebarOpen(true)}
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700"
           >

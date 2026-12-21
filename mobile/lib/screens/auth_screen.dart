@@ -1,253 +1,354 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../core/config.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
 
+enum _Mode { login, register, reset }
+
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key, required this.onAuthenticated});
-  final VoidCallback onAuthenticated;
+  const AuthScreen({super.key});
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
 
 class _AuthScreenState extends State<AuthScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameCtrl = TextEditingController();
-  final _emailCtrl = TextEditingController();
-  final _passwordCtrl = TextEditingController();
-
-  bool _isLogin = true;
-  bool _isForgot = false;
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _name = TextEditingController();
+  _Mode _mode = _Mode.login;
   String _role = 'owner';
-  bool _submitting = false;
-  String? _message;
-  bool _isError = false;
+  bool _busy = false;
+  bool _visible = false;
+  String? _error;
+  bool _sent = false;
 
   @override
   void dispose() {
-    _nameCtrl.dispose();
-    _emailCtrl.dispose();
-    _passwordCtrl.dispose();
+    _name.dispose();
+    _password.dispose();
+    _email.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+  void _switch(_Mode mode) {
+    if (_busy) return;
+    FocusScope.of(context).unfocus();
     setState(() {
-      _submitting = true;
-      _message = null;
-      _isError = false;
+      _mode = mode;
+      _password.clear();
+      _error = null;
+      _sent = _visible = false;
     });
+  }
 
+  Future<void> _submit() async {
+    if (_busy || _sent || !_form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    FocusScope.of(context).unfocus();
     final auth = Supabase.instance.client.auth;
+    final email = _email.text.trim();
     try {
-      if (_isForgot) {
-        await auth.resetPasswordForEmail(_emailCtrl.text.trim());
-        setState(() {
-          _message = 'If that email exists, a password reset link was sent.';
-          _isError = false;
-        });
-      } else if (_isLogin) {
-        await auth.signInWithPassword(
-          email: _emailCtrl.text.trim(),
-          password: _passwordCtrl.text,
+      if (_mode == _Mode.reset) {
+        await auth.resetPasswordForEmail(
+          email,
+          redirectTo: AppConfig.recoveryUrl,
         );
-        widget.onAuthenticated();
-      } else {
-        final res = await auth.signUp(
-          email: _emailCtrl.text.trim(),
-          password: _passwordCtrl.text,
-          data: {
-            'full_name': _nameCtrl.text.trim(),
-            'role': _role == 'vendor' ? 'vendor' : 'owner',
-          },
+        if (mounted) setState(() => _sent = true);
+        return;
+      }
+      final res = _mode == _Mode.login
+          ? await auth.signInWithPassword(
+              email: email,
+              password: _password.text,
+            )
+          : await auth.signUp(
+              email: email,
+              password: _password.text,
+              data: {'full_name': _name.text.trim(), 'role': _role},
+            );
+      if (!mounted) return;
+      if (res.session == null) {
+        setState(
+          () => _error =
+              'Sign-up didn’t start a session. Check your email or try logging in.',
         );
-        if (res.session != null) {
-          widget.onAuthenticated();
-        } else {
-          setState(() {
-            _message =
-                'Account created! Confirm your email before logging in.';
-            _isError = false;
-            _isLogin = true;
-          });
-        }
+        return;
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
-        _message = friendlyError(e);
-        _isError = true;
+        _error = switch (e) {
+          AuthException(code: 'email_not_confirmed') =>
+            'This account is pending. Check your email or reset your password.',
+          AuthException(code: 'invalid_credentials') =>
+            'Incorrect email or password.',
+          AuthException(code: 'user_already_exists' || 'email_exists') =>
+            'This email is already registered. Log in instead.',
+          AuthException(statusCode: '429') =>
+            'Too many requests. Please try again later.',
+          _ => friendlyError(e),
+        };
       });
     } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final title = _isForgot
-        ? 'Reset password'
-        : _isLogin
-            ? 'Welcome to Petopia'
-            : 'Create account';
-
+    final registering = _mode == _Mode.register;
+    final reset = _mode == _Mode.reset;
+    final (title, subtitle, action) = switch (_mode) {
+      _Mode.login => (
+        'Welcome back',
+        'Log in with your Petopia account.',
+        'Log in',
+      ),
+      _Mode.register => (
+        'Create an account',
+        'One account for the app and website.',
+        'Create account',
+      ),
+      _Mode.reset => (
+        'Reset password',
+        'Open the reset link in your browser to choose a new password.',
+        'Send reset link',
+      ),
+    };
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: AppTheme.primaryBlue,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              alignment: Alignment.center,
-                              child: const Text(
-                                'P',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 18,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFE0EBFF), Color(0xFFF8FAFF), Color(0xFFE0F7F3)],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(18),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 430),
+                child: AutofillGroup(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.pets_rounded,
+                            size: 36,
+                            color: AppTheme.primaryBlue,
+                          ),
+                          SizedBox(width: 10),
+                          Text(
+                            'Petopia',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -1,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(22),
+                          child: Form(
+                            key: _form,
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteractionIfError,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  title,
+                                  style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.6,
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  subtitle,
+                                  style: const TextStyle(
+                                    color: Color(0xFF52627A),
+                                  ),
+                                ),
+                                const SizedBox(height: 22),
+                                if (registering) ...[
+                                  SegmentedButton<String>(
+                                    showSelectedIcon: false,
+                                    segments: const [
+                                      ButtonSegment(
+                                        value: 'owner',
+                                        label: Text('Pet owner'),
+                                      ),
+                                      ButtonSegment(
+                                        value: 'vendor',
+                                        label: Text('Vendor'),
+                                      ),
+                                    ],
+                                    selected: {_role},
+                                    onSelectionChanged: _busy
+                                        ? null
+                                        : (s) =>
+                                              setState(() => _role = s.first),
+                                  ),
+                                  const SizedBox(height: 18),
+                                  TextFormField(
+                                    key: const ValueKey('name'),
+                                    controller: _name,
+                                    enabled: !_busy,
+                                    textCapitalization:
+                                        TextCapitalization.words,
+                                    textInputAction: TextInputAction.next,
+                                    autofillHints: const [AutofillHints.name],
+                                    decoration: const InputDecoration(
+                                      labelText: 'Full name',
+                                      prefixIcon: Icon(Icons.person_outline),
+                                    ),
+                                    validator: (v) => (v ?? '').trim().isEmpty
+                                        ? 'Enter your name'
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
+                                TextFormField(
+                                  key: const ValueKey('email'),
+                                  controller: _email,
+                                  enabled: !_busy,
+                                  autocorrect: false,
+                                  autofillHints: const [AutofillHints.email],
+                                  textInputAction: reset
+                                      ? TextInputAction.done
+                                      : TextInputAction.next,
+                                  keyboardType: TextInputType.emailAddress,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Email',
+                                    prefixIcon: Icon(Icons.mail_outline),
+                                  ),
+                                  validator: (v) =>
+                                      RegExp(
+                                        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                                      ).hasMatch((v ?? '').trim())
+                                      ? null
+                                      : 'Enter a valid email address',
+                                  onChanged: (_) {
+                                    if (_sent || _error != null) {
+                                      setState(() {
+                                        _sent = false;
+                                        _error = null;
+                                      });
+                                    }
+                                  },
+                                  onFieldSubmitted: reset
+                                      ? (_) => _submit()
+                                      : null,
+                                ),
+                                if (!reset) ...[
+                                  const SizedBox(height: 16),
+                                  TextFormField(
+                                    key: const ValueKey('password'),
+                                    controller: _password,
+                                    enabled: !_busy,
+                                    obscureText: !_visible,
+                                    autocorrect: false,
+                                    enableSuggestions: false,
+                                    onChanged: (_) {
+                                      if (_error != null) {
+                                        setState(() => _error = null);
+                                      }
+                                    },
+                                    autofillHints: [
+                                      registering
+                                          ? AutofillHints.newPassword
+                                          : AutofillHints.password,
+                                    ],
+                                    onFieldSubmitted: (_) => _submit(),
+                                    decoration: InputDecoration(
+                                      labelText: 'Password',
+                                      prefixIcon: const Icon(
+                                        Icons.lock_outline,
+                                      ),
+                                      suffixIcon: IconButton(
+                                        tooltip: _visible
+                                            ? 'Hide password'
+                                            : 'Show password',
+                                        icon: Icon(
+                                          _visible
+                                              ? Icons.visibility_off_outlined
+                                              : Icons.visibility_outlined,
+                                        ),
+                                        onPressed: () => setState(
+                                          () => _visible = !_visible,
+                                        ),
+                                      ),
+                                    ),
+                                    validator: (v) => (v ?? '').isEmpty
+                                        ? 'Enter your password'
+                                        : registering && v!.length < 6
+                                        ? 'Use at least 6 characters'
+                                        : null,
+                                  ),
+                                ],
+                                if (_mode == _Mode.login)
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton(
+                                      onPressed: _busy
+                                          ? null
+                                          : () => _switch(_Mode.reset),
+                                      child: const Text('Forgot password?'),
+                                    ),
+                                  ),
+                                if (_error != null || _sent) ...[
+                                  const SizedBox(height: 12),
+                                  NoticeBanner(
+                                    _error ??
+                                        'If the account exists, check your email for a reset link.',
+                                    isError: _error != null,
+                                  ),
+                                ],
+                                const SizedBox(height: 16),
+                                FilledButton(
+                                  onPressed: _busy || _sent ? null : _submit,
+                                  child: Text(_busy ? 'Please wait…' : action),
+                                ),
+                                const SizedBox(height: 8),
+                                TextButton(
+                                  onPressed: _busy
+                                      ? null
+                                      : () => _switch(
+                                          _mode == _Mode.login
+                                              ? _Mode.register
+                                              : _Mode.login,
+                                        ),
+                                  child: Text(
+                                    reset
+                                        ? 'Back to log in'
+                                        : registering
+                                        ? 'Already registered? Log in'
+                                        : 'Create an account',
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 10),
-                            const Text(
-                              'Petopia',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          title,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Use the same account across website and mobile.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF64748B),
-                          ),
-                        ),
-                        if (_message != null) ...[
-                          const SizedBox(height: 14),
-                          NoticeBanner(_message!, isError: _isError),
-                        ],
-                        const SizedBox(height: 16),
-                        if (!_isLogin && !_isForgot) ...[
-                          SegmentedButton<String>(
-                            segments: const [
-                              ButtonSegment(
-                                value: 'owner',
-                                label: Text('Pet Owner'),
-                              ),
-                              ButtonSegment(
-                                value: 'vendor',
-                                label: Text('Vendor'),
-                              ),
-                            ],
-                            selected: {_role},
-                            onSelectionChanged: (s) =>
-                                setState(() => _role = s.first),
-                          ),
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            controller: _nameCtrl,
-                            decoration:
-                                const InputDecoration(labelText: 'Full name'),
-                            validator: (v) => (v == null || v.trim().isEmpty)
-                                ? 'Required'
-                                : null,
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                        TextFormField(
-                          controller: _emailCtrl,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(labelText: 'Email'),
-                          validator: (v) =>
-                              (v == null || !v.contains('@'))
-                                  ? 'Enter a valid email'
-                                  : null,
-                        ),
-                        if (!_isForgot) ...[
-                          const SizedBox(height: 12),
-                          TextFormField(
-                            controller: _passwordCtrl,
-                            obscureText: true,
-                            decoration:
-                                const InputDecoration(labelText: 'Password'),
-                            validator: (v) => (v == null || v.length < 6)
-                                ? 'Minimum 6 characters'
-                                : null,
-                          ),
-                        ],
-                        const SizedBox(height: 18),
-                        FilledButton(
-                          onPressed: _submitting ? null : _submit,
-                          child: Text(
-                            _submitting
-                                ? 'Please wait...'
-                                : _isForgot
-                                    ? 'Send reset link'
-                                    : _isLogin
-                                        ? 'Log in'
-                                        : 'Register',
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        if (!_isForgot && _isLogin)
-                          TextButton(
-                            onPressed: () => setState(() {
-                              _isForgot = true;
-                              _message = null;
-                            }),
-                            child: const Text('Forgot password?'),
-                          ),
-                        TextButton(
-                          onPressed: () => setState(() {
-                            if (_isForgot) {
-                              _isForgot = false;
-                              _isLogin = true;
-                            } else {
-                              _isLogin = !_isLogin;
-                            }
-                            _message = null;
-                          }),
-                          child: Text(
-                            _isForgot
-                                ? 'Back to log in'
-                                : _isLogin
-                                    ? 'Need an account? Register'
-                                    : 'Already have an account? Log in',
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),

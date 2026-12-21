@@ -533,7 +533,7 @@ export function AdminUsersPage() {
     <div>
       <PageHeader
         title="Users"
-        subtitle="Registered accounts across Web and Flutter mobile."
+        subtitle="Search registered accounts by name, email or role."
         action={
           <Input
             type="search"

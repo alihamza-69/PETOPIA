@@ -511,9 +511,15 @@ export function VendorProductsPage() {
   )
 }
 
-const VENDOR_ALLOWED_STATUSES: OrderStatus[] = ['Confirmed', 'Processing', 'Shipped', 'Delivered']
+const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
+  Pending: 'Confirmed',
+  Confirmed: 'Processing',
+  Processing: 'Shipped',
+  Shipped: 'Delivered',
+}
 
 export function VendorOrdersPage() {
+  const [updating, setUpdating] = useState(false)
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -534,7 +540,9 @@ export function VendorOrdersPage() {
     void loadOrders()
   }, [])
 
-  const handleStatusChange = async (orderId: string, status: OrderStatus) => {
+  const handleStatusChange = async (orderId: string, status?: OrderStatus) => {
+    if (updating || !status) return
+    setUpdating(true)
     setError(null)
     setNotice(null)
     try {
@@ -543,6 +551,8 @@ export function VendorOrdersPage() {
       await loadOrders()
     } catch (err) {
       setError(getErrorMessage(err, 'Could not update order status.'))
+    } finally {
+      setUpdating(false)
     }
   }
 
@@ -550,7 +560,7 @@ export function VendorOrdersPage() {
     <div>
       <PageHeader
         title="Customer Orders"
-        subtitle="Orders containing your approved products. You may advance status to Confirmed, Processing, Shipped, or Delivered."
+        subtitle="Review items and update each order as you prepare and deliver it."
       />
       {error && <Alert tone="error" className="mb-4">{error}</Alert>}
       {notice && <Alert tone="success" className="mb-4">{notice}</Alert>}
@@ -576,22 +586,12 @@ export function VendorOrdersPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={order.order_status} />
-                  <Select
-                    aria-label="Update order status"
-                    className="w-36 py-1.5 text-xs"
-                    disabled={order.order_status === 'Cancelled'}
-                    value={VENDOR_ALLOWED_STATUSES.includes(order.order_status) ? order.order_status : ''}
-                    onChange={(e) => {
-                      if (e.target.value) void handleStatusChange(order.id, e.target.value as OrderStatus)
-                    }}
-                  >
-                    <option value="">Update status...</option>
-                    {VENDOR_ALLOWED_STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </Select>
+                  {NEXT_STATUS[order.order_status] && (
+                    <Button disabled={updating}
+                      onClick={() => handleStatusChange(order.id, NEXT_STATUS[order.order_status])}>
+                      Mark as {NEXT_STATUS[order.order_status]?.toLowerCase()}
+                    </Button>
+                  )}
                 </div>
               </div>
               <p className="mt-2 text-xs text-slate-600">

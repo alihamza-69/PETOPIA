@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:material_ui/material_ui.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
 import '../models/models.dart';
@@ -19,6 +20,15 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   List<Product> _products = [];
   String? _selectedCategoryId;
   bool _loading = true;
+  int _request = 0;
+  Timer? _debounce;
+
+  void _clearFilters() {
+    _searchCtrl.clear();
+    _selectedCategoryId = null;
+    _load();
+  }
+
   String? _error;
 
   @override
@@ -29,32 +39,40 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool refresh = false}) async {
+    _debounce?.cancel();
+    final request = ++_request;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final results = await Future.wait([
-        ApiService.instance.fetchCategories(),
+        if (refresh || _categories.isEmpty)
+          ApiService.instance.fetchCategories(),
         ApiService.instance.fetchApprovedProducts(
           search: _searchCtrl.text,
           categoryId: _selectedCategoryId,
         ),
       ]);
-      if (!mounted) return;
+      if (!mounted || _request != request) return;
       setState(() {
-        _categories = results[0] as List<ProductCategory>;
-        _products = results[1] as List<Product>;
+        if (results.length > 1) {
+          _categories = results.first as List<ProductCategory>;
+        }
+        _products = results.last as List<Product>;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = friendlyError(e));
+      if (mounted && _request == request) {
+        setState(() => _error = friendlyError(e));
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && _request == request) setState(() => _loading = false);
     }
   }
 
@@ -66,15 +84,29 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: TextField(
             controller: _searchCtrl,
+            maxLength: 100,
             textInputAction: TextInputAction.search,
+            onChanged: (_) {
+              _debounce?.cancel();
+              _request++;
+              _debounce = Timer(const Duration(milliseconds: 300), _load);
+              setState(() {});
+            },
             onSubmitted: (_) => _load(),
             decoration: InputDecoration(
-              hintText: 'Search organic food or ingredients...',
+              counterText: '',
+              hintText: 'Search food or ingredients',
               prefixIcon: const Icon(Icons.search),
-              suffixIcon: IconButton(
-                icon: const Icon(Icons.arrow_forward),
-                onPressed: _load,
-              ),
+              suffixIcon: _searchCtrl.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        _searchCtrl.clear();
+                        _load();
+                      },
+                    ),
             ),
           ),
         ),
@@ -113,125 +145,131 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
         ),
         Expanded(
           child: RefreshIndicator(
-            onRefresh: _load,
+            onRefresh: () => _load(refresh: true),
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _error != null
-                    ? Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: NoticeBanner(_error!, isError: true),
-                      )
-                    : _products.isEmpty
-                        ? const EmptyMessage(
-                            title: 'No approved products yet',
-                            subtitle:
-                                'Products appear here once reviewed and approved by an admin.',
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.all(16),
-                            itemCount: _products.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 12),
-                            itemBuilder: (context, index) {
-                              final p = _products[index];
-                              return Card(
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(12),
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => ProductDetailScreen(
-                                        product: p,
-                                        cart: widget.cart,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(12),
-                                    child: Row(
-                                      children: [
-                                        ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                          child: Container(
-                                            width: 78,
-                                            height: 78,
-                                            color: const Color(0xFFF1F5F9),
-                                            child: p.imageUrl != null &&
-                                                    p.imageUrl!.isNotEmpty
-                                                ? Image.network(
-                                                    p.imageUrl!,
-                                                    fit: BoxFit.cover,
-                                                    errorBuilder:
-                                                        (_, __, ___) =>
-                                                            const Icon(
-                                                                Icons.pets),
-                                                  )
-                                                : const Icon(Icons.pets,
-                                                    color: Color(0xFF94A3B8)),
+                ? EmptyMessage(
+                    title: 'Could not load products',
+                    subtitle: _error!,
+                    action: OutlinedButton(
+                      onPressed: _load,
+                      child: const Text('Retry'),
+                    ),
+                  )
+                : _products.isEmpty
+                ? EmptyMessage(
+                    title: 'No products found',
+                    subtitle:
+                        'Try a different search or check back for new products.',
+                    action: OutlinedButton(
+                      onPressed: _clearFilters,
+                      child: const Text('Clear filters'),
+                    ),
+                  )
+                : ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _products.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final p = _products[index];
+                      return Card(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => ProductDetailScreen(
+                                product: p,
+                                cart: widget.cart,
+                              ),
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Container(
+                                    width: 78,
+                                    height: 78,
+                                    color: const Color(0xFFF1F5F9),
+                                    child:
+                                        p.imageUrl != null &&
+                                            p.imageUrl!.isNotEmpty
+                                        ? Image.network(
+                                            p.imageUrl!,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, __, ___) =>
+                                                const Icon(Icons.pets),
+                                          )
+                                        : const Icon(
+                                            Icons.pets,
+                                            color: Color(0xFF94A3B8),
                                           ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                p.categoryName ?? 'Pet Food',
-                                                style: const TextStyle(
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: AppTheme.primaryBlue,
-                                                ),
-                                              ),
-                                              Text(
-                                                p.name,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 4),
-                                              Text(
-                                                formatPrice(p.price),
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                              Text(
-                                                p.stockQuantity > 0
-                                                    ? '${p.stockQuantity} in stock'
-                                                    : 'Out of stock',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: p.stockQuantity > 0
-                                                      ? const Color(0xFF047857)
-                                                      : const Color(0xFFB91C1C),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        IconButton.filledTonal(
-                                          icon: const Icon(
-                                              Icons.add_shopping_cart),
-                                          onPressed: p.stockQuantity <= 0
-                                              ? null
-                                              : () {
-                                                  widget.cart.addProduct(p);
-                                                  showToast(context,
-                                                      'Added "${p.name}" to cart.');
-                                                },
-                                        ),
-                                      ],
-                                    ),
                                   ),
                                 ),
-                              );
-                            },
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        p.categoryName ?? 'Pet Food',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppTheme.primaryBlue,
+                                        ),
+                                      ),
+                                      Text(
+                                        p.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        formatPrice(p.price),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      Text(
+                                        p.stockQuantity > 0
+                                            ? '${p.stockQuantity} in stock'
+                                            : 'Out of stock',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: p.stockQuantity > 0
+                                              ? const Color(0xFF047857)
+                                              : const Color(0xFFB91C1C),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton.filledTonal(
+                                  tooltip: 'Add to cart',
+                                  icon: const Icon(Icons.add_shopping_cart),
+                                  onPressed: p.stockQuantity <= 0
+                                      ? null
+                                      : () {
+                                          _add(context, widget.cart, p);
+                                        },
+                                ),
+                              ],
+                            ),
                           ),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ),
       ],
@@ -299,18 +337,22 @@ class ProductDetailScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  Text(product.ingredients.isNotEmpty
-                      ? product.ingredients
-                      : 'Not provided by vendor.'),
+                  Text(
+                    product.ingredients.isNotEmpty
+                        ? product.ingredients
+                        : 'Not provided by vendor.',
+                  ),
                   const SizedBox(height: 12),
                   const Text(
                     'Nutritional Information',
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  Text(product.nutritionalInformation.isNotEmpty
-                      ? product.nutritionalInformation
-                      : 'Not provided by vendor.'),
+                  Text(
+                    product.nutritionalInformation.isNotEmpty
+                        ? product.nutritionalInformation
+                        : 'Not provided by vendor.',
+                  ),
                 ],
               ),
             ),
@@ -320,8 +362,7 @@ class ProductDetailScreen extends StatelessWidget {
             onPressed: product.stockQuantity <= 0
                 ? null
                 : () {
-                    cart.addProduct(product);
-                    showToast(context, 'Added "${product.name}" to cart.');
+                    _add(context, cart, product);
                   },
             icon: const Icon(Icons.add_shopping_cart),
             label: Text(
@@ -332,4 +373,18 @@ class ProductDetailScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+void _add(BuildContext context, CartController cart, Product product) {
+  if (cart.placing) {
+    showToast(context, 'Please wait for your order to finish.');
+    return;
+  }
+  final added = cart.addProduct(product);
+  showToast(
+    context,
+    added
+        ? 'Added "${product.name}" to cart.'
+        : 'You already have the available quantity in your cart.',
+  );
 }

@@ -21,7 +21,7 @@ This document tracks verification across all implementation phases.
 - [x] AuthContext (login, register owner/vendor, logout, forgot/reset password, role guards)
 - [x] CartContext + COD checkout wired to server-validated `create_order_cod` RPC
 - [x] Public pages: Home, About, Marketplace (search & category filter), Product Details
-- [x] Owner Dashboard: Overview, Pets CRUD (with private image upload/signed URLs), AI page shell, Cart, Orders, Profile
+- [x] Owner Dashboard: Overview, Pets CRUD (with private image upload/signed URLs), AI recommendations, Cart, Orders, Profile
 - [x] Vendor Dashboard: Overview, Vendor Profile, Products CRUD (image upload, status, rejection reason), Orders
 - [x] Admin Dashboard: Stats, Product Approvals, Vendors, Categories CRUD, Orders, Users
 - [x] TypeScript (`tsc -b`) and Vite production build pass with 0 errors
@@ -34,14 +34,19 @@ This document tracks verification across all implementation phases.
 - [x] Admin screens (Stats, Product Approvals, Vendors, Categories, Orders)
 - [x] `mobile/.env` confirmed gitignored via `.gitignore`
 - [x] Error handling (`try/catch` + snackbar feedback) added across all mutating actions
-- [ ] Run `flutter upgrade`, `flutter create`, `flutter pub get`, `flutter analyze`, and Android APK test (blocked locally: installed SDK is Flutter `3.16.9` / Dart `3.2.6`, `git` missing from cmd `PATH`, Android SDK not installed)
+- [x] Flutter 3.50.3 and Android SDK installed. Migrated to `material_ui`. `flutter analyze` reports no issues.
+- [ ] Install the release APK on Android and test sign-in and navigation.
 
-## Phase 6 — Gemini AI Edge Function
+## Phase 6 — AI Edge Function
+- [x] Local Chrome tests generated and reloaded `gte-small` recommendations for a cat and a dog.
+- [x] Verified private pet access, invalid IDs, ingredient exclusion and no saved history when no products qualify.
+- [x] Verified profile edits, private pet image uploads, pet removal, local password recovery and sign-in with the new password.
+- [x] Verified vendor registration and approval, product submission, publication, COD checkout, stock deduction and order status across all three roles.
 - [x] `ai-recommendation` Edge Function deployed (`ACTIVE`, `verify_jwt: true`)
 - [x] Validates product IDs against approved in-stock catalog (rejects invented IDs)
 - [x] Independent deterministic allergy conflict check & unknown-ingredient warning
 - [x] React UI wired with recommendation cards, allergy block badges, and history
-- [ ] `GEMINI_API_KEY` set in Supabase Edge Function Secrets & live end-to-end call tested
+- [ ] Deploy the updated recommendation function and test it against hosted catalog data. Gemini is optional.
 
 ## Phase 8 — Integration Testing & Deployment Prep
 - [x] Live `anon` REST probe passed: `categories` returned 6 rows, `products` returned 0 approved rows, `pets` blocked with HTTP `401`
@@ -52,13 +57,13 @@ This document tracks verification across all implementation phases.
 - [x] Unused placeholder files removed (`web/src/assets/.gitkeep`, `web/src/hooks/.gitkeep`, `supabase/migrations/README.md`)
 - [x] 12-case auto-rolling-back SQL test suite written ([supabase/tests/rls_and_rpc_tests.sql](../supabase/tests/rls_and_rpc_tests.sql))
 - [x] Postman collection created ([docs/postman_collection.json](./postman_collection.json))
-- [x] Vercel SPA rewrite config added (`web/vercel.json`)
 - [x] Mermaid ERD added to [docs/database-schema.md](./database-schema.md)
 - [x] Viva defense notes created ([docs/viva-guide.md](./viva-guide.md))
-- [x] Deployed React website to Vercel production: https://petopia-sandy.vercel.app (`READY`, HTTP `200` on `/`, `/marketplace`, `/about`, `/login`)
 - [x] `web/.env` & `mobile/.env` confirmed gitignored; secret scan clean (0 leaked secrets)
-- [ ] Browser E2E visual check (blocked locally: Chrome remote debugging port not enabled)
-- [ ] Run `supabase/tests/rls_and_rpc_tests.sql` in Supabase SQL Editor and confirm `ALL_12_INTEGRATION_TESTS_PASSED_AND_ROLLED_BACK`
-- [ ] Set `GEMINI_API_KEY` in Supabase Edge Function Secrets & redeploy `ai-recommendation` (reconnect Supabase MCP or use CLI)
-- [ ] Add `https://petopia-sandy.vercel.app/**` to Supabase Auth Redirect URLs
-- [ ] Upgrade Flutter SDK (`3.16.9` → `3.33+`), install Android SDK, run `flutter analyze`, and build Android APK
+- [x] Chrome on localhost passed owner and vendor signup, login in new sessions, and pet creation and retrieval.
+- [x] Dart Supabase client passed both role logins and pet visibility checks against localhost.
+- [x] Local `supabase/tests/rls_and_rpc_tests.sql` returned `ALL_12_INTEGRATION_TESTS_PASSED_AND_ROLLED_BACK`.
+- [ ] Confirm an immediate session for new hosted users after disabling hosted email confirmation.
+- [x] Six Flutter tests passed with the local service, covering the small-screen auth form, cart and both account roles.
+- [x] Chrome exercised immediate signup, session persistence, logout, login, search and profile creation on localhost.
+- [x] Build a signed Android APK from `mobile/` with `flutter build apk --release --dart-define-from-file=.env` and verify its signature with `apksigner verify --verbose`.

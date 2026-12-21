@@ -10,7 +10,7 @@ Petopia is a unified pet-focused platform connecting **Pet Owners**, **Food Vend
 - **Web App (`web/`):** React + TypeScript + Vite + Tailwind CSS + Supabase JS SDK
 - **Mobile App (`mobile/`):** Flutter + Dart + Supabase Flutter SDK
 - **Backend (`supabase/`):** Supabase (PostgreSQL, Auth, RLS, Storage, Edge Functions)
-- **AI Engine:** Google Gemini API called exclusively from Supabase Edge Functions
+- **AI Engine** uses local `gte-small` embeddings in Supabase Edge Functions, with optional server-side Gemini.
 
 ## Team Responsibilities
 
@@ -29,7 +29,7 @@ PETOPIA/
 ├── supabase/
 │   ├── migrations/       # Version-controlled PostgreSQL migrations
 │   ├── functions/
-│   │   └── ai-recommendation/  # Gemini AI recommendation Edge Function
+│   │   └── ai-recommendation/  # Product ranking and allergy filtering
 │   └── config.toml       # Supabase CLI project configuration
 ├── docs/
 │   ├── architecture.md
@@ -40,24 +40,16 @@ PETOPIA/
 └── README.md
 ```
 
-## Implementation Phases
+## Accounts
 
-- [x] **Phase 1:** Repository & project foundation
-- [x] **Phase 2:** Supabase database, Auth, RLS, Storage & seed data
-- [x] **Phase 3:** Shared core backend workflows (profiles, pets, categories, vendor submissions, admin approval, Data API grants)
-- [x] **Phase 4:** React website (public pages + owner, vendor & admin dashboards)
-- [x] **Phase 5:** Flutter mobile application code complete (needs modern Flutter SDK + Android SDK for `flutter create`, `pub get`, and APK build)
-- [x] **Phase 6:** Google Gemini AI recommendation Edge Function & allergy conflict validation
-- [x] **Phase 7:** Cart, COD demo checkout & order management (integrated in web app)
-- [x] **Phase 8:** Integration test suite, Postman collection & live REST/Edge probes complete
-- [x] **Phase 9:** React website deployed live to Vercel ([petopia-sandy.vercel.app](https://petopia-sandy.vercel.app)); Android APK awaiting local Flutter SDK upgrade
-
-## Live Deployment
-
-- **Web App (Vercel Production):** https://petopia-sandy.vercel.app
-- **Supabase Project:** `aushxavtyjgfumocblgk` (`eu-north-1`)
+Choose Pet owner or Vendor, enter your name, email and password, and sign in on either client.
+New users receive a session immediately when Supabase email confirmation is disabled.
+Hosted projects need the [Auth setting](docs/setup-guide.md#4-signup-and-password-recovery) applied separately.
+A vendor account still needs administrator review before publication.
 
 ## Local Setup
+
+On the configured Windows PC, double-click `start-local.cmd` to start Supabase and [Petopia](http://localhost:5173).
 
 See [docs/setup-guide.md](docs/setup-guide.md) for step-by-step instructions.
 

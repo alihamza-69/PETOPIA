@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { fetchApprovedProducts } from '../../services/api'
 import { formatPrice } from '../../services/supabase'
 import type { Product } from '../../types'
-import { Badge, Card, ProductImagePlaceholder } from '../../components/UI'
+import { useAuth, getDashboardPath } from '../../context/AuthContext'
+import { Card, ProductImagePlaceholder } from '../../components/UI'
 
 export function HomePage() {
+  const { user, profile } = useAuth()
   const [featured, setFeatured] = useState<Product[]>([])
 
   useEffect(() => {
@@ -16,58 +18,49 @@ export function HomePage() {
 
   return (
     <div>
-      <section className="border-b border-slate-200 bg-gradient-to-b from-blue-50/70 to-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <Badge tone="blue">AI-Powered Nutrition &amp; Organic Marketplace</Badge>
-          <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-            Smarter, safer nutrition for every cat and dog.
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            Manage your pet profiles, discover admin-reviewed organic pet food, and get
-            allergy-checked AI nutrition suggestions backed by a unified Supabase platform.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/marketplace"
-              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
-            >
-              Browse Marketplace
-            </Link>
-            <Link
-              to="/register"
-              className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50"
-            >
-              Create Account
-            </Link>
+      <section className="bg-[#eff6ff]">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-9 sm:px-6 md:grid-cols-2 md:gap-12 md:py-16">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.18em] text-blue-700">Cat &amp; dog nutrition</p>
+            <h1 className="mt-4 text-4xl leading-[1.06] font-extrabold tracking-[-.045em] text-slate-900 sm:text-5xl lg:text-6xl">
+              Find food that fits <span className="text-blue-700">your pet.</span>
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-slate-600 sm:text-lg">
+              Compare ingredients, keep track of allergies and get food suggestions tailored to each cat or dog.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link to="/marketplace" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
+                Browse food <span aria-hidden="true">→</span>
+              </Link>
+              <Link to={user ? getDashboardPath(profile?.role) : '/register'}
+                className="rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50">
+                {user ? 'My dashboard' : 'Create account'}
+              </Link>
+            </div>
           </div>
+          <img src="/pet-friends.jpg" width="1402" height="1122" fetchPriority="high"
+            alt="A golden retriever and a tuxedo cat beside a bowl of food"
+            className="w-full rounded-[2rem] shadow-sm" />
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">How Petopia Works</h2>
-        <div className="mt-6 grid gap-5 md:grid-cols-3">
-          <Card>
-            <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">Step 1</p>
-            <h3 className="mt-2 text-lg font-semibold text-slate-900">Build Pet Profiles</h3>
-            <p className="mt-1.5 text-sm text-slate-600">
-              Record species, breed, age, weight, known allergies, and dietary preferences securely.
-            </p>
-          </Card>
-          <Card>
-            <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">Step 2</p>
-            <h3 className="mt-2 text-lg font-semibold text-slate-900">Shop Reviewed Products</h3>
-            <p className="mt-1.5 text-sm text-slate-600">
-              Vendors submit organic food listings that appear only after admin review and approval.
-            </p>
-          </Card>
-          <Card>
-            <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">Step 3</p>
-            <h3 className="mt-2 text-lg font-semibold text-slate-900">Allergy-Checked AI Picks</h3>
-            <p className="mt-1.5 text-sm text-slate-600">
-              Google Gemini recommends real approved catalog products with independent allergy checks.
-            </p>
-          </Card>
-        </div>
+      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-6 md:py-14">
+        <h2 className="text-2xl font-bold tracking-tight">How Petopia works</h2>
+        <ol className="mt-7 grid gap-7 md:grid-cols-3">
+          {[
+            ['Add your pets', 'Save a profile for each pet with their age, weight and dietary needs.'],
+            ['Compare food', 'Browse reviewed listings or get suggestions based on your pet’s profile.'],
+            ['Order for delivery', 'Check the ingredients and price, enter your address and pay on delivery.'],
+          ].map(([title, detail], i) => (
+            <li key={title} className="flex gap-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-teal-50 font-bold text-teal-800">{i + 1}</span>
+              <div>
+                <h3 className="font-bold">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {featured.length > 0 && (
@@ -75,7 +68,7 @@ export function HomePage() {
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-                Approved Products
+                Latest arrivals
               </h2>
               <Link to="/marketplace" className="text-sm font-medium text-blue-600 hover:underline">
                 View all
@@ -123,10 +116,8 @@ export function AboutPage() {
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
       <h1 className="text-3xl font-bold tracking-tight text-slate-900">About Petopia</h1>
       <p className="mt-4 text-base leading-relaxed text-slate-600">
-        Petopia is a University Final Year Project delivering an AI-powered pet nutrition
-        recommendation platform and organic pet food marketplace. Both the responsive web
-        application and Flutter mobile app connect to the same Supabase backend, authentication
-        system, and PostgreSQL database protected by Row Level Security.
+        Petopia helps cat and dog owners compare pet food, check ingredients and order from vendors.
+        Your pet profiles and orders are available on both the website and the app.
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -153,9 +144,8 @@ export function AboutPage() {
       <Card className="mt-8 bg-slate-50">
         <h2 className="font-semibold text-slate-900">Safety &amp; Responsible AI</h2>
         <p className="mt-2 text-sm text-slate-600">
-          AI recommendations never invent products, are validated against approved catalog records,
-          and undergo independent allergy conflict checks. Petopia does not provide veterinary
-          diagnoses or prescriptions, and organic claims are displayed only after admin review.
+          Suggestions use products from the reviewed catalog. Ingredient checks can miss allergens.
+          Always read the label and consult your vet about dietary restrictions.
         </p>
       </Card>
 

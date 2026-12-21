@@ -3,35 +3,60 @@ import '../models/models.dart';
 
 class CartController extends ChangeNotifier {
   final List<CartItem> _items = [];
+  bool _placing = false;
+  bool _disposed = false;
+
+  bool get placing => _placing;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  Future<bool> checkout(Future<void> Function(List<CartItem>) submit) async {
+    if (_placing || _items.isEmpty) return false;
+    _placing = true;
+    notifyListeners();
+    try {
+      await submit(items);
+      _items.clear();
+      return true;
+    } finally {
+      _placing = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
 
   List<CartItem> get items => List.unmodifiable(_items);
   int get itemCount => _items.fold(0, (sum, item) => sum + item.quantity);
   double get totalAmount =>
       _items.fold(0, (sum, item) => sum + item.price * item.quantity);
 
-  void addProduct(Product product, [int quantity = 1]) {
-    if (product.stockQuantity <= 0) return;
-    final idx = _items.indexWhere((i) => i.productId == product.id);
-    if (idx >= 0) {
-      final next = _items[idx].quantity + quantity;
-      _items[idx].quantity =
-          next > product.stockQuantity ? product.stockQuantity : next;
+  bool addProduct(Product product, [int quantity = 1]) {
+    if (_placing) return false;
+    final index = _items.indexWhere((i) => i.productId == product.id);
+    final next = (index < 0 ? 0 : _items[index].quantity) + quantity;
+    if (quantity <= 0 || next > product.stockQuantity) return false;
+    final item = CartItem(
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      stockQuantity: product.stockQuantity,
+      imageUrl: product.imageUrl,
+      quantity: next,
+    );
+    if (index < 0) {
+      _items.add(item);
     } else {
-      _items.add(CartItem(
-        productId: product.id,
-        name: product.name,
-        price: product.price,
-        stockQuantity: product.stockQuantity,
-        imageUrl: product.imageUrl,
-        quantity: quantity > product.stockQuantity
-            ? product.stockQuantity
-            : quantity,
-      ));
+      _items[index] = item;
     }
     notifyListeners();
+    return true;
   }
 
   void updateQuantity(String productId, int quantity) {
+    if (_placing) return;
     final idx = _items.indexWhere((i) => i.productId == productId);
     if (idx < 0) return;
     if (quantity <= 0) {
@@ -43,12 +68,8 @@ class CartController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void remove(String productId) {
-    _items.removeWhere((i) => i.productId == productId);
-    notifyListeners();
-  }
-
   void clear() {
+    if (_placing) return;
     _items.clear();
     notifyListeners();
   }

@@ -1,11 +1,28 @@
 @import "tailwindcss";
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
+@theme {
+  --color-blue-600: #2156d9;
+  --color-blue-700: #1746b9;
+}
 
+@layer base {
   body {
     @apply bg-white text-slate-900 antialiased;
+    overflow-wrap: anywhere;
   }
+
+  button:enabled, select:enabled { cursor: pointer; }
+  :focus-visible { outline: 3px solid #2156d9; outline-offset: 3px; }
+  :where(input, select, textarea, button, a) { scroll-margin-top: 5rem; }
+  @media (max-width: 640px) {
+    input:not([type=checkbox]), textarea, select { font-size: 16px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+  }
+}
+
+.auth-background {
+  background: radial-gradient(ellipse at top left, #dceaff, transparent 65%),
+              linear-gradient(135deg, #f8faff 50%, #def7f3);
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import '../core/formatters.dart';
 import '../core/theme.dart';
@@ -35,6 +35,7 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       final v = await ApiService.instance.fetchMyVendorProfile();
@@ -53,6 +54,18 @@ class _VendorProfileScreenState extends State<VendorProfileScreen> {
   }
 
   Future<void> _save() async {
+    if ([
+      _nameCtrl,
+      _descCtrl,
+      _contactCtrl,
+    ].any((field) => field.text.trim().isEmpty)) {
+      showToast(
+        context,
+        'Enter your business name, description and contact details.',
+        isError: true,
+      );
+      return;
+    }
     setState(() => _saving = true);
     try {
       await ApiService.instance.saveVendorProfile(
@@ -138,6 +151,7 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       final results = await Future.wait([
@@ -182,102 +196,106 @@ class _VendorProductsScreenState extends State<VendorProductsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openForm(),
-        icon: const Icon(Icons.add),
-        label: const Text('Add Product'),
-      ),
+      floatingActionButton: _vendor == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _openForm(),
+              icon: const Icon(Icons.add),
+              label: const Text('Add Product'),
+            ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _vendor == null
-                ? const EmptyMessage(
-                    title: 'Vendor profile required',
-                    subtitle: 'Open the Store tab to set up your business.',
-                  )
-                : _products.isEmpty
-                    ? EmptyMessage(
-                        title: 'No products yet',
-                        subtitle: 'Submit a product for admin approval.',
-                        action: FilledButton(
-                          onPressed: () => _openForm(),
-                          child: const Text('Add Product'),
-                        ),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-                        itemCount: _products.length,
-                        separatorBuilder: (_, __) =>
-                            const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final p = _products[index];
-                          return Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          p.name,
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.bold),
-                                        ),
-                                      ),
-                                      StatusChip(p.approvalStatus),
-                                    ],
+            ? const EmptyMessage(
+                title: 'Vendor profile required',
+                subtitle: 'Open the Store tab to set up your business.',
+              )
+            : _products.isEmpty
+            ? EmptyMessage(
+                title: 'No products yet',
+                subtitle: 'Submit a product for admin approval.',
+                action: FilledButton(
+                  onPressed: () => _openForm(),
+                  child: const Text('Add Product'),
+                ),
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+                itemCount: _products.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final p = _products[index];
+                  return Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  p.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                      '${formatPrice(p.price)} · Stock: ${p.stockQuantity}'),
-                                  if (p.rejectionReason != null &&
-                                      p.rejectionReason!.isNotEmpty) ...[
-                                    const SizedBox(height: 6),
-                                    NoticeBanner(
-                                      'Rejected: ${p.rejectionReason}',
-                                      isError: true,
-                                    ),
-                                  ],
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      TextButton(
-                                        onPressed: () => _openForm(p),
-                                        child: const Text('Edit'),
-                                      ),
-                                      TextButton(
-                                        onPressed: () async {
-                                          try {
-                                            await ApiService.instance
-                                                .deleteProduct(p.id);
-                                            if (mounted) {
-                                              showToast(
-                                                  context, 'Product deleted.');
-                                            }
-                                            _load();
-                                          } catch (e) {
-                                            if (mounted) {
-                                              showToast(
-                                                  context, friendlyError(e),
-                                                  isError: true);
-                                            }
-                                          }
-                                        },
-                                        child: const Text('Delete'),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                ),
                               ),
+                              StatusChip(p.approvalStatus),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${formatPrice(p.price)} · Stock: ${p.stockQuantity}',
+                          ),
+                          if (p.rejectionReason != null &&
+                              p.rejectionReason!.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            NoticeBanner(
+                              'Rejected: ${p.rejectionReason}',
+                              isError: true,
                             ),
-                          );
-                        },
+                          ],
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              TextButton(
+                                onPressed: () => _openForm(p),
+                                child: const Text('Edit'),
+                              ),
+                              TextButton(
+                                onPressed: () async {
+                                  try {
+                                    await ApiService.instance.deleteProduct(
+                                      p.id,
+                                    );
+                                    if (mounted && context.mounted) {
+                                      showToast(context, 'Product deleted.');
+                                    }
+                                    _load();
+                                  } catch (e) {
+                                    if (mounted && context.mounted) {
+                                      showToast(
+                                        context,
+                                        friendlyError(e),
+                                        isError: true,
+                                      );
+                                    }
+                                  }
+                                },
+                                child: const Text('Delete'),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
+                    ),
+                  );
+                },
+              ),
       ),
     );
   }
@@ -319,9 +337,11 @@ class _VendorProductSheetState extends State<_VendorProductSheet> {
     _ingCtrl = TextEditingController(text: p?.ingredients ?? '');
     _nutCtrl = TextEditingController(text: p?.nutritionalInformation ?? '');
     _priceCtrl = TextEditingController(text: p?.price.toString() ?? '');
-    _stockCtrl =
-        TextEditingController(text: p?.stockQuantity.toString() ?? '10');
-    _categoryId = p?.categoryId ??
+    _stockCtrl = TextEditingController(
+      text: p?.stockQuantity.toString() ?? '10',
+    );
+    _categoryId =
+        p?.categoryId ??
         (widget.categories.isNotEmpty ? widget.categories.first.id : '');
   }
 
@@ -373,7 +393,11 @@ class _VendorProductSheetState extends State<_VendorProductSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+        16,
+        16,
+        16,
+        MediaQuery.of(context).viewInsets.bottom + 16,
+      ),
       child: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -383,8 +407,10 @@ class _VendorProductSheetState extends State<_VendorProductSheet> {
             children: [
               Text(
                 widget.product == null ? 'Add Product' : 'Edit Product',
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -398,8 +424,9 @@ class _VendorProductSheetState extends State<_VendorProductSheet> {
                 initialValue: _categoryId.isNotEmpty ? _categoryId : null,
                 decoration: const InputDecoration(labelText: 'Category'),
                 items: widget.categories
-                    .map((c) =>
-                        DropdownMenuItem(value: c.id, child: Text(c.name)))
+                    .map(
+                      (c) => DropdownMenuItem(value: c.id, child: Text(c.name)),
+                    )
                     .toList(),
                 onChanged: (v) => setState(() => _categoryId = v ?? ''),
               ),
@@ -409,10 +436,12 @@ class _VendorProductSheetState extends State<_VendorProductSheet> {
                   Expanded(
                     child: TextFormField(
                       controller: _priceCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration:
-                          const InputDecoration(labelText: 'Price (PKR)'),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Price (PKR)',
+                      ),
                       validator: (v) {
                         final n = double.tryParse(v ?? '');
                         return (n == null || n <= 0) ? 'Invalid' : null;
@@ -452,20 +481,24 @@ class _VendorProductSheetState extends State<_VendorProductSheet> {
               const SizedBox(height: 10),
               TextFormField(
                 controller: _nutCtrl,
-                decoration:
-                    const InputDecoration(labelText: 'Nutritional info'),
+                decoration: const InputDecoration(
+                  labelText: 'Nutritional info',
+                ),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () async {
-                  final f = await ImagePicker()
-                      .pickImage(source: ImageSource.gallery);
+                  final f = await ImagePicker().pickImage(
+                    source: ImageSource.gallery,
+                  );
                   if (f != null) setState(() => _pickedImage = f);
                 },
                 icon: const Icon(Icons.photo_outlined),
-                label: Text(_pickedImage != null
-                    ? _pickedImage!.name
-                    : 'Choose Product Image'),
+                label: Text(
+                  _pickedImage != null
+                      ? _pickedImage!.name
+                      : 'Choose Product Image',
+                ),
               ),
               const SizedBox(height: 14),
               FilledButton(
@@ -488,7 +521,27 @@ class VendorOrdersScreen extends StatefulWidget {
 }
 
 class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
-  static const _allowed = ['Confirmed', 'Processing', 'Shipped', 'Delivered'];
+  static const _next = {
+    'Pending': 'Confirmed',
+    'Confirmed': 'Processing',
+    'Processing': 'Shipped',
+    'Shipped': 'Delivered',
+  };
+  bool _updating = false;
+
+  Future<void> _advance(OrderRecord order, String next) async {
+    if (_updating) return;
+    setState(() => _updating = true);
+    try {
+      await ApiService.instance.updateOrderStatus(order.id, next);
+      await _load();
+    } catch (e) {
+      if (mounted) showToast(context, friendlyError(e), isError: true);
+    } finally {
+      if (mounted) setState(() => _updating = false);
+    }
+  }
+
   List<OrderRecord> _orders = [];
   bool _loading = true;
 
@@ -499,6 +552,7 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
       final list = await ApiService.instance.fetchVisibleOrders();
@@ -517,67 +571,62 @@ class _VendorOrdersScreenState extends State<VendorOrdersScreen> {
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _orders.isEmpty
-              ? const EmptyMessage(
-                  title: 'No orders yet',
-                  subtitle: 'Orders containing your products appear here.',
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _orders.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final o = _orders[index];
-                    return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+          ? const EmptyMessage(
+              title: 'No orders yet',
+              subtitle: 'Orders containing your products appear here.',
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: _orders.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final o = _orders[index];
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Order #${o.id.substring(0, 8)}',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                StatusChip(o.orderStatus),
-                              ],
+                            Text(
+                              'Order #${o.id.substring(0, 8)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                            Text(o.deliveryAddress,
-                                style: const TextStyle(
-                                    fontSize: 12, color: Color(0xFF64748B))),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              initialValue: _allowed.contains(o.orderStatus)
-                                  ? o.orderStatus
-                                  : null,
-                              decoration: const InputDecoration(
-                                  labelText: 'Update status'),
-                              items: _allowed
-                                  .map((s) => DropdownMenuItem(
-                                      value: s, child: Text(s)))
-                                  .toList(),
-                              onChanged: (status) async {
-                                if (status == null) return;
-                                try {
-                                  await ApiService.instance
-                                      .updateOrderStatus(o.id, status);
-                                  _load();
-                                } catch (e) {
-                                  if (mounted) {
-                                    showToast(context, friendlyError(e),
-                                        isError: true);
-                                  }
-                                }
-                              },
-                            ),
+                            StatusChip(o.orderStatus),
                           ],
                         ),
-                      ),
-                    );
-                  },
-                ),
+                        Text(
+                          o.deliveryAddress,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        for (final item in o.items)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(item.productName ?? 'Product'),
+                            subtitle: Text('Quantity: ${item.quantity}'),
+                            trailing: Text(formatPrice(item.subtotal)),
+                          ),
+                        if (_next[o.orderStatus] case final next?)
+                          FilledButton(
+                            onPressed: _updating
+                                ? null
+                                : () => _advance(o, next),
+                            child: Text('Mark as ${next.toLowerCase()}'),
+                          ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }
