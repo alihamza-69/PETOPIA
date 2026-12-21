@@ -70,15 +70,16 @@ flutter run --dart-define-from-file=.env.local
 Both clients use Supabase email and password sign-in. Local Supabase reads
 `auth.email.enable_confirmations = false` from `supabase/config.toml`.
 For hosted Petopia, open [Authentication → Sign In / Providers](https://supabase.com/dashboard/project/aushxavtyjgfumocblgk/auth/providers),
-allow new signups, turn off **Confirm email** and save. This requires a Supabase project administrator.
+allow new signups and keep **Confirm email** enabled. Verify email delivery to a real test inbox.
 Deploying web or Android code does not change hosted Auth settings. Avoid pushing the entire
 local config to production because it contains localhost redirect URLs.
 
 Set the hosted Site URL to `https://petopia-sandy.vercel.app` and allow
+`https://petopia-sandy.vercel.app/login` for signup confirmation and
 `https://petopia-sandy.vercel.app/reset-password` for password recovery.
 Use the same project URL and publishable key in both production clients.
 For development use the local service on both clients. Test accounts and hosted accounts are separate.
-A new signup must return a session immediately. Also test logout, login, and password recovery.
+Verify immediate signup locally and email confirmation on hosted Petopia. Also test logout, login, and password recovery.
 Email is still used for password resets. Accounts created while confirmation was required may need recovery.
 
 ## 5. Release and test

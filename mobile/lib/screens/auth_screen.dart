@@ -70,23 +70,25 @@ class _AuthScreenState extends State<AuthScreen> {
             )
           : await auth.signUp(
               email: email,
+              emailRedirectTo: Uri.parse(
+                AppConfig.recoveryUrl,
+              ).resolve('/login').toString(),
               password: _password.text,
               data: {'full_name': _name.text.trim(), 'role': _role},
             );
       if (!mounted) return;
-      if (res.session == null) {
-        setState(
-          () => _error =
-              'Sign-up didn’t start a session. Check your email or try logging in.',
-        );
-        return;
+      if (res.session == null && _mode == _Mode.register) {
+        setState(() {
+          _password.clear();
+          _sent = true;
+        });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _error = switch (e) {
           AuthException(code: 'email_not_confirmed') =>
-            'This account is pending. Check your email or reset your password.',
+            'Confirm your email using the link in your inbox before logging in.',
           AuthException(code: 'invalid_credentials') =>
             'Incorrect email or password.',
           AuthException(code: 'user_already_exists' || 'email_exists') =>
@@ -317,7 +319,9 @@ class _AuthScreenState extends State<AuthScreen> {
                                   const SizedBox(height: 12),
                                   NoticeBanner(
                                     _error ??
-                                        'If the account exists, check your email for a reset link.',
+                                        (registering
+                                            ? 'Check your email for a confirmation link, then return here to log in.'
+                                            : 'If the account exists, check your email for a reset link.'),
                                     isError: _error != null,
                                   ),
                                 ],

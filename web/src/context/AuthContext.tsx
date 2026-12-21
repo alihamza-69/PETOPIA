@@ -18,7 +18,7 @@ interface AuthContextValue {
     password: string
     fullName: string
     role: Exclude<UserRole, 'admin'>
-  }) => Promise<void>
+  }) => Promise<'signedIn' | 'confirmEmail'>
   signOut: () => Promise<void>
   requestPasswordReset: (email: string) => Promise<void>
   updatePassword: (newPassword: string) => Promise<void>
@@ -94,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: email.trim(),
         password,
         options: {
+          emailRedirectTo: window.location.origin + '/login',
           data: {
             full_name: fullName.trim(),
             role: safeRole,
@@ -101,9 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       })
       if (error) throw error
-      if (!data.session) {
-        throw new Error('Sign-up didn’t start a session. Check your email or try logging in.')
-      }
+      return data.session ? 'signedIn' as const : 'confirmEmail' as const
     },
     [],
   )

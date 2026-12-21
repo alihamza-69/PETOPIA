@@ -27,7 +27,7 @@ function authMessage(err: unknown) {
   if (status === 429) return 'Too many attempts. Please try again later.'
   switch (code) {
     case 'invalid_credentials': return 'Incorrect email or password.'
-    case 'email_not_confirmed': return 'This account is pending. Check your email or reset your password.'
+    case 'email_not_confirmed': return 'Confirm your email using the link in your inbox before logging in.'
     case 'user_already_exists':
     case 'email_exists': return 'This email is already registered. Log in instead.'
     default: return getErrorMessage(err, 'Please try again.')
@@ -72,6 +72,7 @@ function AccountForm({ creating }: { creating: boolean }) {
   const [email, setEmail] = useState(state?.email ?? '')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<'owner' | 'vendor'>('owner')
+  const [confirmEmail, setConfirmEmail] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -91,8 +92,13 @@ function AccountForm({ creating }: { creating: boolean }) {
     setError(null)
     setBusy(true)
     try {
-      if (creating) await signUp({ email, password, fullName, role })
-      else await signIn(email, password)
+      if (creating) {
+        const result = await signUp({ email, password, fullName, role })
+        if (result === 'confirmEmail') {
+          setPassword('')
+          setConfirmEmail(true)
+        }
+      } else await signIn(email, password)
     } catch (err) {
       setError(authMessage(err))
     } finally {
@@ -101,6 +107,15 @@ function AccountForm({ creating }: { creating: boolean }) {
   }
 
   const nextState = { email, from: state?.from }
+  if (creating && confirmEmail) {
+    return (
+      <AuthShell title="Check your email" subtitle={`Look for a confirmation link at ${email.trim()}. Check your spam folder too.`}>
+        <Link to="/login" state={nextState} className="font-medium text-blue-700 hover:underline">
+          Log in after confirmation
+        </Link>
+      </AuthShell>
+    )
+  }
   return (
     <AuthShell title={creating ? 'Create an account' : 'Welcome back'}
       subtitle={creating ? 'One account for the app and website.' : 'Log in with your Petopia account.'}>
