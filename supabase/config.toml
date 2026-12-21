@@ -1,0 +1,25 @@
+# Petopia Supabase Configuration
+# Local CLI configuration for migrations and Edge Functions.
+# Link your existing project in Phase 2 using: supabase link --project-ref <your-project-ref>
+
+project_id = "petopia"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**"]
+enable_signup = true
+
+[functions.ai-recommendation]
+verify_jwt = true
