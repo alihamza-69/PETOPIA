@@ -1,3 +1,4 @@
+import {OrderActions,Vote} from '../../components/Commerce'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -33,6 +34,7 @@ export function CartPage() {
   const { user } = useAuth()
   const { items, totalAmount, updateQuantity, removeFromCart, clearCart } = useCart()
   const navigate = useNavigate()
+  const [coupon,setCoupon]=useState('')
   const [address, setAddress] = useState('')
   const [placing, setPlacing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -50,7 +52,7 @@ export function CartPage() {
     try {
       const orderId = await placeOrderCod(
         address,
-        items.map((item) => ({ product_id: item.productId, quantity: item.quantity })),
+        items.map((item) => ({ product_id: item.productId, quantity: item.quantity })), coupon,
       )
       clearCart()
       navigate('/owner/orders', { replace: true, state: { orderId } })
@@ -137,7 +139,7 @@ export function CartPage() {
             <p className="mt-1 text-xs text-slate-500">Payment method: Cash on Delivery (COD)</p>
 
             <form onSubmit={handleCheckout} className="mt-5 space-y-4">
-              <Field label="Delivery address" required>
+              <Field label="Coupon (optional)"><Input value={coupon} onChange={e=>setCoupon(e.target.value)} maxLength={24}/></Field><p className="text-xs">Discounts apply at checkout. Each shop ships separately.</p><Field label="Delivery address" required>
                 <Textarea
                   required
                   disabled={placing}
@@ -161,6 +163,7 @@ export function CartPage() {
 
 export function OwnerOrdersPage() {
   const { state } = useLocation()
+const [version,reload]=useState(0)
   const { user } = useAuth()
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
@@ -172,7 +175,7 @@ export function OwnerOrdersPage() {
       .then(setOrders)
       .catch((err) => setError(getErrorMessage(err, 'Failed to load orders.')))
       .finally(() => setLoading(false))
-  }, [user])
+  }, [user,version])
 
   return (
     <div>
@@ -221,6 +224,7 @@ export function OwnerOrdersPage() {
                   </div>
                 ))}
               </div>
+              <OrderActions order={order} refresh={()=>reload(n=>n+1)}/>
             </Card>
           ))}
         </div>
@@ -282,8 +286,9 @@ function RecommendationItems({
             <p className="mt-1 text-sm font-bold text-slate-900">{formatPrice(item.price)}</p>
 
             <p className="mt-2 text-xs leading-relaxed text-slate-700">
+              {item.match_score!=null&&<strong className="block text-blue-700">Preference match · {item.match_score}/100</strong>}
               <strong>Why it may suit:</strong> {item.reason}
-            </p>
+            </p><Vote id={item.product_id}/>
             <p className="mt-1.5 text-xs text-slate-600">
               <strong>Ingredients:</strong> {item.ingredients || 'Not listed (suitability unconfirmed)'}
             </p>

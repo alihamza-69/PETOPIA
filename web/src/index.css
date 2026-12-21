@@ -1,8 +1,13 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/dm-sans';
+@import './studio.css';
 
 @theme {
-  --color-blue-600: #2156d9;
-  --color-blue-700: #1746b9;
+  --font-sans: 'DM Sans Variable', sans-serif;
+  --color-blue-600: #08675c;
+  --color-blue-700: #075248;
 }
 
 @layer base {
@@ -11,18 +16,34 @@
     overflow-wrap: anywhere;
   }
 
-  button:enabled, select:enabled { cursor: pointer; }
-  :focus-visible { outline: 3px solid #2156d9; outline-offset: 3px; }
-  :where(input, select, textarea, button, a) { scroll-margin-top: 5rem; }
+  button:enabled,
+  select:enabled {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid #08675c;
+    outline-offset: 3px;
+  }
+  :where(input, select, textarea, button, a) {
+    scroll-margin-top: 5rem;
+  }
   @media (max-width: 640px) {
-    input:not([type=checkbox]), textarea, select { font-size: 16px !important; }
+    input:not([type='checkbox']),
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
   }
 }
 
 .auth-background {
-  background: radial-gradient(ellipse at top left, #dceaff, transparent 65%),
-              linear-gradient(135deg, #f8faff 50%, #def7f3);
+  background: radial-gradient(ellipse at top left, #def2ea, transparent 65%), #fffaf0;
 }

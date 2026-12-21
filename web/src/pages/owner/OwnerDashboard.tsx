@@ -1,3 +1,4 @@
+import {CareSummary} from '../../components/Workspace'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -64,6 +65,7 @@ export function OwnerDashboard() {
         </Link>
       </div>
 
+      <Link to="/owner/care"><CareSummary/></Link>
       {orders.length > 0 && (
         <Card className="mt-6">
           <div className="flex items-center justify-between">

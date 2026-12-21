@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'formatters.dart';
 
 class AppTheme {
-  static const primaryBlue = Color(0xFF2156D9);
-  static const borderSlate = Color(0xFFE2E8F0);
-  static const bgSoft = Color(0xFFF8FAFC);
+  static const primaryBlue = Color(0xFF08675C);
+  static const borderSlate = Color(0xFFD6E6DF);
+  static const bgSoft = Color(0xFFF5F9F6);
 
   static ThemeData light() {
     final colorScheme = ColorScheme.fromSeed(
@@ -21,20 +21,20 @@ class AppTheme {
       navigationBarTheme: const NavigationBarThemeData(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: Color(0xFFDFEAFF),
+        indicatorColor: Color(0xFFD6F3E8),
         height: 70,
       ),
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
       ),
       chipTheme: const ChipThemeData(
-        selectedColor: Color(0xFFDFEAFF),
+        selectedColor: Color(0xFFD6F3E8),
         backgroundColor: Colors.white,
         side: BorderSide(color: borderSlate),
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.white,
-        foregroundColor: Color(0xFF0F172A),
+        foregroundColor: Color(0xFF103E37),
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,

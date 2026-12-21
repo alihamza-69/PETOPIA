@@ -216,6 +216,7 @@ export function VendorProfilePage() {
 }
 
 const EMPTY_PRODUCT_FORM = {
+ species:'',expires_on:'',pack_grams:'',gallery:[] as string[],
   category_id: '',
   name: '',
   description: '',
@@ -274,6 +275,7 @@ export function VendorProductsPage() {
     setEditingId(p.id)
     setForm({
       category_id: p.category_id,
+      species:p.species||'',expires_on:p.expires_on||'',pack_grams:p.pack_grams?.toString()||'',gallery:p.gallery||[],
       name: p.name,
       description: p.description,
       ingredients: p.ingredients,
@@ -294,6 +296,9 @@ export function VendorProductsPage() {
     setNotice(null)
     setSaving(true)
     try {
+      const extras=Array.from(((e.currentTarget as HTMLFormElement).elements.namedItem('extras') as HTMLInputElement).files||[])
+      if(extras.length>4)throw Error('Choose up to four extra images.')
+      const gallery=extras.length?await Promise.all(extras.map(file=>uploadImage('product-images',user.id,file))):form.gallery
       let imageUrl = form.image_url
       if (imageFile) {
         imageUrl = await uploadImage('product-images', user.id, imageFile)
@@ -302,6 +307,7 @@ export function VendorProductsPage() {
         vendor.id,
         {
           category_id: form.category_id,
+          species:form.species,expires_on:form.expires_on||null,pack_grams:Number(form.pack_grams)||null,gallery,
           name: form.name,
           description: form.description,
           ingredients: form.ingredients,
@@ -371,7 +377,11 @@ export function VendorProductsPage() {
             {editingId ? 'Edit Product (re-submits for review)' : 'Submit New Product'}
           </h2>
           <form onSubmit={handleSubmit} className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Field label="Product name" required>
+            <Field label="Species" required><Select required value={form.species} onChange={e=>setForm({...form,species:e.target.value})}><option value="">Choose species</option><option>Cat</option><option>Dog</option></Select></Field>
+<Field label="Pack weight (g)"><Input type="number" min={1} value={form.pack_grams} onChange={e=>setForm({...form,pack_grams:e.target.value})}/></Field>
+<Field label="Expiry date"><Input type="date" value={form.expires_on} onChange={e=>setForm({...form,expires_on:e.target.value})}/></Field>
+<Field label="Replace gallery (up to 4 photos)"><Input type="file" name="extras" multiple accept="image/png,image/jpeg,image/webp"/></Field>
+<Field label="Product name" required>
               <Input
                 required
                 value={form.name}

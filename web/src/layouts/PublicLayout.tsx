@@ -1,3 +1,4 @@
+import { ThemeSwitch } from '../components/ThemeSwitch'
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { getDashboardPath, useAuth } from '../context/AuthContext'
@@ -38,6 +39,7 @@ export function PublicLayout() {
             </NavLink>}
           </nav>
 
+          <ThemeSwitch/>
           <div className="hidden items-center gap-2.5 md:flex">
             {user ? (
               <Link

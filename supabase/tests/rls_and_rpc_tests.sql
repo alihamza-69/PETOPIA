@@ -222,6 +222,14 @@ begin
     -- 11. Vendor A can advance order to Shipped, CANNOT cancel
     perform set_config('request.jwt.claims', json_build_object('sub', v_vendor_a_user, 'role', 'authenticated')::text, true);
     set local role authenticated;
+    v_blocked := false;
+    begin
+      perform public.update_order_status_by_vendor(v_order_id, 'Shipped');
+    exception when others then v_blocked := true;
+    end;
+    if not v_blocked then raise exception 'Skipped fulfillment steps'; end if;
+    perform public.update_order_status_by_vendor(v_order_id, 'Confirmed');
+    perform public.update_order_status_by_vendor(v_order_id, 'Processing');
     perform public.update_order_status_by_vendor(v_order_id, 'Shipped');
     select order_status into v_status from public.orders where id = v_order_id;
     if v_status <> 'Shipped' then

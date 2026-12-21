@@ -1,0 +1,322 @@
+:root {
+  --ink: #123f39;
+  --paper: #fff;
+  --soft: #f4f8f5;
+  --line: #dce7e0;
+  --green: #09675c;
+  --cream: #fff8e9;
+  --color-slate-900: var(--ink);
+  --color-slate-50: var(--soft);
+  --color-slate-200: var(--line);
+  --color-blue-50: #dcf4eb;
+  --color-blue-100: #d2efe7;
+  --color-blue-200: #a3d6cd;
+}
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e8faf3;
+  --paper: #17332e;
+  --line: #35534c;
+  --soft: #0c231f;
+  --green: #8bdfc5;
+  --cream: #112b26;
+  --color-slate-800: #e1f4f1;
+  --color-slate-700: #cfe6df;
+  --color-slate-600: #b7d2ca;
+  --color-slate-500: #aec7be;
+  --color-slate-100: #21423c;
+  --color-slate-300: #45675f;
+  --color-blue-50: #20493e;
+  --color-blue-100: #285348;
+}
+[data-theme='dark'] :is(.bg-white, .auth-background, header, footer, select, input, textarea) {
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-theme='dark'] :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900) {
+  color: var(--green);
+}
+[data-theme='dark'] :is(.bg-red-50, .bg-amber-50, .bg-green-50, .bg-teal-50, .bg-emerald-50) {
+  background: #2a403d;
+  color: #ffebbb;
+}
+[data-theme='dark'] .bg-slate-900 {
+  background: #071f19;
+}
+body,
+h1,
+h2,
+h3 {
+  color: var(--ink);
+}
+h1,
+h2,
+h3,
+header a:first-child,
+aside a:first-child {
+  font-family: 'Nunito Variable', sans-serif;
+  letter-spacing: -0.035em;
+}
+header a:first-child span,
+aside a:first-child span {
+  font-weight: 950;
+  font-size: 1.55rem;
+}
+header nav a {
+  font-weight: 650;
+}
+.welcome {
+  background: var(--cream);
+  padding: clamp(2.6rem, 5.8vw, 6rem) 0;
+  overflow: hidden;
+}
+.eyebrow,
+.pill,
+.float-label,
+.kit button,
+.kit a.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 0.76rem;
+  color: var(--green);
+}
+.welcome h1 {
+  font-weight: 960;
+  font-size: clamp(3rem, 6.45vw, 5.9rem);
+  letter-spacing: -0.055em;
+  line-height: 1.01;
+  margin: 1.2rem 0 1.7rem;
+}
+.welcome em {
+  color: var(--green);
+  font-style: normal;
+  position: relative;
+}
+.welcome em svg {
+  position: absolute;
+  width: 100%;
+  bottom: 0.02em;
+  left: 0;
+}
+.pill,
+.kit button,
+.kit a.action {
+  border-radius: 99px;
+  background: #08675c;
+  color: white;
+  padding: 0.86rem 1.45rem;
+  transition: 0.2s;
+}
+.pill.quiet,
+.kit button.secondary {
+  background: transparent;
+  border: 1px solid var(--green);
+  color: var(--green);
+}
+.pill:hover,
+.shortcut:hover,
+.kit button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px #103a3017;
+}
+.portrait {
+  position: relative;
+  margin: 0 1rem 1rem 0;
+  isolation: isolate;
+}
+.portrait img,
+.portrait:before {
+  border-radius: 50% 50% 18% 18% / 58% 58% 20% 20%;
+}
+.portrait:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fad589;
+  transform: rotate(7deg);
+  z-index: -1;
+}
+.portrait .stars {
+  position: absolute;
+  right: 2%;
+  top: 2%;
+  color: #c67038;
+  fill: #ffcf70;
+  transform: rotate(12deg);
+}
+.float-label {
+  position: absolute;
+  left: -3%;
+  bottom: -4%;
+  background: var(--paper);
+  border-radius: 18px;
+  padding: 12px 16px;
+  box-shadow: 0 10px 32px #183e3521;
+  gap: 14px;
+}
+.float-label small {
+  display: block;
+  font-size: 12px;
+  font-weight: 450;
+}
+.float-label span,
+.shortcut span {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  width: 46px;
+  height: 46px;
+  color: #174d44;
+  background: #dcf3ea;
+}
+.shortcut,
+.panel {
+  position: relative;
+  padding: 1.35rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  transition: 0.23s;
+}
+.shortcut span {
+  margin-bottom: 1.3rem;
+}
+.metric {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--paper), var(--soft));
+}
+.metric:after {
+  content: '';
+  position: absolute;
+  right: -19px;
+  bottom: -26px;
+  width: 96px;
+  height: 96px;
+  border: 15px solid #82d6bd52;
+  border-radius: 45% 58% 44% 56%;
+  transform: rotate(18deg);
+}
+.metric:nth-child(2n):after {
+  border-color: #fbb18c45;
+}
+.metric:nth-child(3n):after {
+  border-color: #b7a2ff45;
+}
+.metric p:last-child {
+  font-size: 1.8rem;
+  letter-spacing: -0.04em;
+}
+aside nav a[aria-current='page'] {
+  background: #08675c;
+  color: white;
+  box-shadow: 0 5px 12px #0e554518;
+}
+aside nav a:hover:not([aria-current]) {
+  background: var(--soft);
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.kit details[open] summary {
+  margin-bottom: 1rem;
+}
+main {
+  animation: appear 0.32s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0.4;
+    transform: translateY(5px);
+  }
+}
+.kit {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  color: var(--ink);
+}
+.kit h1 {
+  font-size: 2rem;
+  font-weight: 850;
+}
+.kit h2 {
+  font-size: 1.22rem;
+  font-weight: 800;
+}
+.kit :is(input:not([type='checkbox']), select, textarea) {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem;
+  min-width: 0;
+  width: 100%;
+  font-size: 0.92rem;
+}
+.kit label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: grid;
+  gap: 5px;
+}
+.kit button,
+.kit a.action {
+  padding: 0.62rem 1rem;
+  font-size: 0.88rem;
+  width: fit-content;
+}
+.kit button:disabled {
+  opacity: 0.5;
+  transform: none;
+}
+.flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 1rem;
+}
+.kit small {
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+@media (max-width: 767px) {
+  .portrait {
+    margin: 1rem auto;
+    max-width: 440px;
+    width: 94%;
+  }
+  .welcome h1 {
+    font-size: clamp(3rem, 12vw, 5rem);
+  }
+}
+@media print {
+  header,
+  aside,
+  footer,
+  button,
+  .no-print {
+    display: none !important;
+  }
+  body * {
+    box-shadow: none !important;
+  }
+  .print-area {
+    break-inside: avoid;
+  }
+  body:has(.print-area) main > *:not(:has(.print-area), .print-area) {
+    display: none;
+  }
+}

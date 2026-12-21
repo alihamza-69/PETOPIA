@@ -56,6 +56,10 @@ export interface Category {
 }
 
 export interface Product {
+ species?: Species | null
+ expires_on?: string|null
+ pack_grams?:number|null
+ gallery?:string[]
   id: string
   vendor_id: string
   category_id: string
@@ -85,6 +89,10 @@ export interface OrderItem {
 }
 
 export interface Order {
+ checkout_id?:string
+ discount?:number
+ order_events?:{created_at:string,status:string}[]
+ return_requests?:{reason:string,status:string}|null
   id: string
   owner_id: string
   total_amount: number
@@ -98,6 +106,7 @@ export interface Order {
 }
 
 export interface ValidatedRecommendationItem {
+  match_score?: number
   product_id: string
   name: string
   category: string | null

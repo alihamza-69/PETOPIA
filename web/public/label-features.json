@@ -1,0 +1,4403 @@
+{
+  "source": "https://static.openpetfoodfacts.org/data/en.openpetfoodfacts.org.products.csv.gz",
+  "credit": "Open Pet Food Facts contributors",
+  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "sourceSHA256": "45b43976f6d544e1188dd909525cce344c484181e70f7b38aa4c704564cd8853",
+  "products": [
+    {
+      "code": "0012623142128",
+      "species": "Dog",
+      "terms": [
+        "salmon",
+        "peas",
+        "chicken",
+        "fish"
+      ]
+    },
+    {
+      "code": "0015561525275",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "peas",
+        "salmon"
+      ]
+    },
+    {
+      "code": "0015561525374",
+      "species": "Cat",
+      "terms": [
+        "fish",
+        "chicken",
+        "peas"
+      ]
+    },
+    {
+      "code": "0015561526517",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "fish",
+        "peas",
+        "salmon",
+        "potato"
+      ]
+    },
+    {
+      "code": "0015561526531",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "fish",
+        "salmon",
+        "peas",
+        "potato"
+      ]
+    },
+    {
+      "code": "0015561765213",
+      "species": "Dog",
+      "terms": [
+        "beef",
+        "pork",
+        "lamb"
+      ]
+    },
+    {
+      "code": "0019014711086",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "corn",
+        "egg"
+      ]
+    },
+    {
+      "code": "0023100107554",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "corn",
+        "wheat",
+        "rice"
+      ]
+    },
+    {
+      "code": "0023100110806",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "corn",
+        "wheat",
+        "rice"
+      ]
+    },
+    {
+      "code": "0023100132143",
+      "species": "Dog",
+      "terms": [
+        "water",
+        "chicken",
+        "wheat"
+      ]
+    },
+    {
+      "code": "0023100291611",
+      "species": "Dog",
+      "terms": [
+        "corn",
+        "chicken",
+        "wheat",
+        "rice",
+        "peas"
+      ]
+    },
+    {
+      "code": "0030111169051",
+      "species": "Dog",
+      "terms": [
+        "corn",
+        "chicken",
+        "wheat",
+        "rice",
+        "fish"
+      ]
+    },
+    {
+      "code": "0030111442703",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "wheat",
+        "corn",
+        "rice",
+        "fish"
+      ]
+    },
+    {
+      "code": "0030111493255",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "rice",
+        "wheat",
+        "corn",
+        "fish"
+      ]
+    },
+    {
+      "code": "0030111512512",
+      "species": "Dog",
+      "terms": [
+        "corn",
+        "chicken",
+        "rice",
+        "wheat"
+      ]
+    },
+    {
+      "code": "0031400060660",
+      "species": "Dog",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "0032003301891",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "0034846541212",
+      "species": "Cat",
+      "terms": [
+        "salmon",
+        "peas",
+        "egg"
+      ]
+    },
+    {
+      "code": "0038100101723",
+      "species": "Dog",
+      "terms": [
+        "pork",
+        "rice",
+        "wheat",
+        "corn",
+        "water"
+      ]
+    },
+    {
+      "code": "0038100138521",
+      "species": "Cat",
+      "terms": [
+        "corn"
+      ]
+    },
+    {
+      "code": "0038100175649",
+      "species": "Dog",
+      "terms": [
+        "lamb",
+        "fish",
+        "rice",
+        "beef",
+        "egg"
+      ]
+    },
+    {
+      "code": "0038100176707",
+      "species": "Dog",
+      "terms": [
+        "pork",
+        "rice",
+        "wheat",
+        "corn",
+        "water"
+      ]
+    },
+    {
+      "code": "0041220178810",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "rice",
+        "peas",
+        "egg",
+        "fish"
+      ]
+    },
+    {
+      "code": "0050000150779",
+      "species": "Cat",
+      "terms": [
+        "water",
+        "turkey",
+        "wheat",
+        "chicken",
+        "corn"
+      ]
+    },
+    {
+      "code": "0050000168200",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "poultry",
+        "fish"
+      ]
+    },
+    {
+      "code": "0050000172351",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "fish",
+        "egg"
+      ]
+    },
+    {
+      "code": "0050000172375",
+      "species": "Cat",
+      "terms": [
+        "salmon",
+        "fish",
+        "turkey",
+        "egg"
+      ]
+    },
+    {
+      "code": "0050000215621",
+      "species": "Cat",
+      "terms": [
+        "fish"
+      ]
+    },
+    {
+      "code": "0050000294367",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "rice",
+        "corn",
+        "tuna",
+        "peas"
+      ]
+    },
+    {
+      "code": "0050000574988",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "fish",
+        "egg"
+      ]
+    },
+    {
+      "code": "0052742005447",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "wheat",
+        "corn",
+        "pork",
+        "fish",
+        "peas"
+      ]
+    },
+    {
+      "code": "0052742005782",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "corn",
+        "rice"
+      ]
+    },
+    {
+      "code": "0052742012490",
+      "species": "Cat",
+      "terms": [
+        "water",
+        "chicken",
+        "turkey",
+        "pork",
+        "corn",
+        "wheat"
+      ]
+    },
+    {
+      "code": "0052742023502",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "0052742024523",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "turkey",
+        "rice",
+        "maize"
+      ]
+    },
+    {
+      "code": "0052742027005",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "turkey",
+        "maize",
+        "rice"
+      ]
+    },
+    {
+      "code": "0052742121109",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "0052742177601",
+      "species": "Cat",
+      "terms": [
+        "water",
+        "chicken",
+        "pork",
+        "wheat",
+        "rice",
+        "egg",
+        "fish"
+      ]
+    },
+    {
+      "code": "0052742204505",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "wheat",
+        "corn",
+        "rice",
+        "fish"
+      ]
+    },
+    {
+      "code": "0052742269801",
+      "species": "Cat",
+      "terms": [
+        "water",
+        "chicken",
+        "pork",
+        "rice",
+        "tuna",
+        "fish",
+        "egg"
+      ]
+    },
+    {
+      "code": "0052742282602",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "0052742301433",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "0052742855707",
+      "species": "Dog",
+      "terms": [
+        "lamb",
+        "rice",
+        "wheat",
+        "corn",
+        "chicken",
+        "pork"
+      ]
+    },
+    {
+      "code": "0052742869605",
+      "species": "Cat",
+      "terms": [
+        "rice",
+        "corn",
+        "chicken",
+        "pork",
+        "wheat",
+        "egg",
+        "fish"
+      ]
+    },
+    {
+      "code": "0052742935706",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "0056366006866",
+      "species": "Cat",
+      "terms": [
+        "water",
+        "chicken",
+        "fish",
+        "poultry",
+        "rice"
+      ]
+    },
+    {
+      "code": "0056366006897",
+      "species": "Cat",
+      "terms": [
+        "poultry",
+        "water",
+        "fish",
+        "tuna",
+        "rice"
+      ]
+    },
+    {
+      "code": "0056366006903",
+      "species": "Cat",
+      "terms": [
+        "water",
+        "salmon",
+        "poultry",
+        "fish",
+        "rice"
+      ]
+    },
+    {
+      "code": "0056366006965",
+      "species": "Cat",
+      "terms": [
+        "water",
+        "poultry",
+        "chicken",
+        "rice"
+      ]
+    },
+    {
+      "code": "0056366006989",
+      "species": "Cat",
+      "terms": [
+        "fish",
+        "water",
+        "poultry",
+        "rice"
+      ]
+    },
+    {
+      "code": "0056366115797",
+      "species": "Cat",
+      "terms": [
+        "water",
+        "poultry",
+        "turkey",
+        "fish",
+        "rice"
+      ]
+    },
+    {
+      "code": "0060383020811",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "egg",
+        "potato",
+        "fish"
+      ]
+    },
+    {
+      "code": "0063637202117",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "0064992280178",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "turkey",
+        "eggs",
+        "peas"
+      ]
+    },
+    {
+      "code": "0064992280543",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "0064992500115",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "turkey",
+        "peas"
+      ]
+    },
+    {
+      "code": "0064992718862",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "0064992718916",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "0064992718930",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "00680910",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "0072554001918",
+      "species": "Dog",
+      "terms": [
+        "water"
+      ]
+    },
+    {
+      "code": "0072705115204",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "rice",
+        "fish",
+        "egg",
+        "salmon",
+        "duck",
+        "lamb"
+      ]
+    },
+    {
+      "code": "0072705115938",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "rice",
+        "salmon",
+        "duck",
+        "egg"
+      ]
+    },
+    {
+      "code": "0074198607389",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "egg",
+        "rice",
+        "salmon",
+        "fish",
+        "poultry",
+        "peas"
+      ]
+    },
+    {
+      "code": "00749565",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "potato",
+        "rice"
+      ]
+    },
+    {
+      "code": "0076344116356",
+      "species": "Cat",
+      "terms": [
+        "tuna"
+      ]
+    },
+    {
+      "code": "0076344118473",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "0076344118480",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "turkey"
+      ]
+    },
+    {
+      "code": "0079100200030",
+      "species": "Cat",
+      "terms": [
+        "corn",
+        "poultry",
+        "wheat",
+        "tuna",
+        "egg"
+      ]
+    },
+    {
+      "code": "0079100510214",
+      "species": "Dog",
+      "terms": [
+        "beef"
+      ]
+    },
+    {
+      "code": "0079100520145",
+      "species": "Dog",
+      "terms": [
+        "wheat",
+        "beef",
+        "corn",
+        "water",
+        "chicken"
+      ]
+    },
+    {
+      "code": "0087316386240",
+      "species": "Cat",
+      "terms": [
+        "duck",
+        "eggs",
+        "water",
+        "salmon"
+      ]
+    },
+    {
+      "code": "0096619873272",
+      "species": "Cat",
+      "terms": [
+        "salmon",
+        "turkey",
+        "chicken",
+        "water"
+      ]
+    },
+    {
+      "code": "0196633952912",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "water",
+        "egg",
+        "potato",
+        "fish",
+        "peas"
+      ]
+    },
+    {
+      "code": "02542874",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "0300875122228",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "wheat",
+        "corn",
+        "rice",
+        "peas"
+      ]
+    },
+    {
+      "code": "04866901",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "05029709",
+      "species": "Cat",
+      "terms": [
+        "beef",
+        "chicken"
+      ]
+    },
+    {
+      "code": "0540618002134",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz",
+        "saumon"
+      ]
+    },
+    {
+      "code": "0542039488189",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "0560590667354",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "0627975011116",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "beef",
+        "eggs"
+      ]
+    },
+    {
+      "code": "0643435379114",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "0650414253006",
+      "species": "Cat",
+      "terms": [
+        "pollo",
+        "arroz"
+      ]
+    },
+    {
+      "code": "0681131145268",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "peas",
+        "potato",
+        "turkey",
+        "poultry",
+        "egg",
+        "fish"
+      ]
+    },
+    {
+      "code": "0681131318327",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "peas",
+        "poultry",
+        "egg",
+        "salmon"
+      ]
+    },
+    {
+      "code": "0681131399395",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "poultry",
+        "rice",
+        "corn",
+        "peas",
+        "egg"
+      ]
+    },
+    {
+      "code": "0693804480965",
+      "species": "Cat",
+      "terms": [
+        "tuna"
+      ]
+    },
+    {
+      "code": "0737257826816",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "peas"
+      ]
+    },
+    {
+      "code": "0737257827295",
+      "species": "Dog",
+      "terms": [
+        "fish",
+        "chicken",
+        "salmon",
+        "peas"
+      ]
+    },
+    {
+      "code": "0737257830059",
+      "species": "Dog",
+      "terms": [
+        "lamb",
+        "rice",
+        "turkey"
+      ]
+    },
+    {
+      "code": "0742174712029",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "corn"
+      ]
+    },
+    {
+      "code": "0749394379407",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "rice",
+        "fish"
+      ]
+    },
+    {
+      "code": "0750683088948",
+      "species": "Dog",
+      "terms": [
+        "corn",
+        "chicken",
+        "rice",
+        "peas",
+        "egg"
+      ]
+    },
+    {
+      "code": "0758632004865",
+      "species": "Dog",
+      "terms": [
+        "wheat",
+        "rice",
+        "corn"
+      ]
+    },
+    {
+      "code": "0769949614166",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "beef",
+        "potato",
+        "salmon"
+      ]
+    },
+    {
+      "code": "0780872079051",
+      "species": "Cat",
+      "terms": [
+        "turkey",
+        "water",
+        "chicken",
+        "rice",
+        "egg"
+      ]
+    },
+    {
+      "code": "0810138351536",
+      "species": "Cat",
+      "terms": [
+        "water",
+        "chicken",
+        "tuna"
+      ]
+    },
+    {
+      "code": "0811939020409",
+      "species": "Cat",
+      "terms": [
+        "salmon",
+        "turkey",
+        "chicken",
+        "peas",
+        "potato"
+      ]
+    },
+    {
+      "code": "0813778015288",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "0815260007887",
+      "species": "Cat",
+      "terms": [
+        "salmon",
+        "peas",
+        "chicken"
+      ]
+    },
+    {
+      "code": "0835302004070",
+      "species": "Dog",
+      "terms": [
+        "beef"
+      ]
+    },
+    {
+      "code": "0840139902895",
+      "species": "Dog",
+      "terms": [
+        "duck",
+        "wheat"
+      ]
+    },
+    {
+      "code": "0840199684014",
+      "species": "Dog",
+      "terms": [
+        "beef"
+      ]
+    },
+    {
+      "code": "0840243105502",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "peas",
+        "egg",
+        "rice",
+        "salmon"
+      ]
+    },
+    {
+      "code": "0840243105625",
+      "species": "Cat",
+      "terms": [
+        "duck",
+        "chicken",
+        "turkey"
+      ]
+    },
+    {
+      "code": "0840243125319",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "potato",
+        "peas"
+      ]
+    },
+    {
+      "code": "0840243140510",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "rice",
+        "fish"
+      ]
+    },
+    {
+      "code": "0850004357071",
+      "species": "Dog",
+      "terms": [
+        "turkey",
+        "beef",
+        "salmon",
+        "duck"
+      ]
+    },
+    {
+      "code": "0850005524403",
+      "species": "Dog",
+      "terms": [
+        "fish",
+        "potato"
+      ]
+    },
+    {
+      "code": "0850018160452",
+      "species": "Dog",
+      "terms": [
+        "fish",
+        "chicken",
+        "rice",
+        "peas"
+      ]
+    },
+    {
+      "code": "0850025460705",
+      "species": "Cat",
+      "terms": [
+        "salmon",
+        "chicken",
+        "fish"
+      ]
+    },
+    {
+      "code": "0850038728069",
+      "species": "Cat",
+      "terms": [
+        "rice",
+        "chicken",
+        "fish",
+        "pork"
+      ]
+    },
+    {
+      "code": "0850201000084",
+      "species": "Dog",
+      "terms": [
+        "water"
+      ]
+    },
+    {
+      "code": "0852763006207",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "rice",
+        "salmon"
+      ]
+    },
+    {
+      "code": "0878408008986",
+      "species": "Cat",
+      "terms": [
+        "tuna",
+        "beef"
+      ]
+    },
+    {
+      "code": "0884713003196",
+      "species": "Dog",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "0886817004215",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "0888641131563",
+      "species": "Dog",
+      "terms": [
+        "peas"
+      ]
+    },
+    {
+      "code": "0895777000472",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "0897629000036",
+      "species": "Dog",
+      "terms": [
+        "water"
+      ]
+    },
+    {
+      "code": "11329224",
+      "species": "Cat",
+      "terms": [
+        "pollo",
+        "salmon",
+        "arroz"
+      ]
+    },
+    {
+      "code": "15022703",
+      "species": "Dog",
+      "terms": [
+        "beef"
+      ]
+    },
+    {
+      "code": "2000000156224",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "2006050186976",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "20190460",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "26046068",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "26047102",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "2952350339720",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "3037645023993",
+      "species": "Cat",
+      "terms": [
+        "beef"
+      ]
+    },
+    {
+      "code": "3048154121957",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3065890123625",
+      "species": "Cat",
+      "terms": [
+        "huhn",
+        "poulet"
+      ]
+    },
+    {
+      "code": "3065890138537",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3166780060041",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3182550708180",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3182550721394",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3182550721417",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3182550724388",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3182550737555",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3182550755368",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3182550771337",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3182550785242",
+      "species": "Cat",
+      "terms": [
+        "reis"
+      ]
+    },
+    {
+      "code": "3182550787581",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3182550793575",
+      "species": "Dog",
+      "terms": [
+        "reis"
+      ]
+    },
+    {
+      "code": "3182550940214",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3222270185318",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3222476436399",
+      "species": "Cat",
+      "terms": [
+        "saumon",
+        "poulet"
+      ]
+    },
+    {
+      "code": "3250390844297",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3250392612221",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3254560030060",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3256220173964",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3256220173988",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3256220739115",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "3256221415513",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3256228421791",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3263853443456",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3263853446655",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3263853458627",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3270190178279",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3270190178286",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3275970033700",
+      "species": "Cat",
+      "terms": [
+        "riz",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3344951102701",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3344951102756",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3401179221222",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3428460063156",
+      "species": "Cat",
+      "terms": [
+        "poultry",
+        "peas"
+      ]
+    },
+    {
+      "code": "3428460101636",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3469980015324",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3469980015461",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3469980024081",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560070015764",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560070117659",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560070125784",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3560070210206",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560070471508",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560070471560",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3560070562718",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560070562800",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3560070728077",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3560070821655",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560070828425",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560070829682",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3560071000028",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560071001551",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3560071001650",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3560071001810",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560071009724",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560071082215",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3560071082222",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560071174767",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3560071404284",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560071410001",
+      "species": "Cat",
+      "terms": [
+        "riz",
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560071522353",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3560071522377",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3561963601149",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3564700567531",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3564700706701",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3564700801857",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3564700850312",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3564700853337",
+      "species": "Cat",
+      "terms": [
+        "riz",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3596710290451",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710334124",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3596710359936",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3596710359943",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710426805",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710485536",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710485543",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710485628",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3596710485796",
+      "species": "Cat",
+      "terms": [
+        "saumon",
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710485833",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710523504",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "3596710523597",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3596710526567",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710526574",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3596710526581",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710526598",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3596710529216",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710530113",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3596710530120",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "3596710542062",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3596710542109",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3596710542116",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3603313510142",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3616660558026",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3616660558033",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3616660558187",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3616660558194",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3616660558217",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3616660558224",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3616660888505",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3616660894513",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3616660894520",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3616660894582",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3616661024353",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3616661024360",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3616661037223",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3616661037230",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3616661037254",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3616661050253",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3616661263646",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3616661263660",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3616661263714",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "3616661263790",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3616661263820",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "3616661263844",
+      "species": "Cat",
+      "terms": [
+        "saumon",
+        "riz"
+      ]
+    },
+    {
+      "code": "3616661263868",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3616661263912",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "3660992004980",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3662852000736",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3662852003119",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3700260210030",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "3700260210054",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3700260215264",
+      "species": "Dog",
+      "terms": [
+        "riz",
+        "poulet"
+      ]
+    },
+    {
+      "code": "3700260215691",
+      "species": "Dog",
+      "terms": [
+        "maize",
+        "wheat",
+        "beef",
+        "fish"
+      ]
+    },
+    {
+      "code": "3700260219552",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3700260417224",
+      "species": "Dog",
+      "terms": [
+        "saumon",
+        "riz"
+      ]
+    },
+    {
+      "code": "3700664000022",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3701245500016",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3701245501778",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760026305493",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760080533160",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760080534365",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260840293",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260842372",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260842723",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260843744",
+      "species": "Dog",
+      "terms": [
+        "saumon",
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260843751",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260843768",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260843775",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260843782",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260843799",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260843805",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260843812",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260843911",
+      "species": "Dog",
+      "terms": [
+        "saumon",
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260843928",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260843935",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260843942",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260843959",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260843966",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260843973",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260843980",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260844031",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260844048",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260844222",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260844277",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260844284",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260844321",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260844802",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260845113",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260845335",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260845366",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760260846066",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260846073",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260846080",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260846097",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260846103",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260846110",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760260846127",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3760283470125",
+      "species": "Cat",
+      "terms": [
+        "riz",
+        "poulet"
+      ]
+    },
+    {
+      "code": "3760326761593",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3770024115017",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "3770024561043",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "3770024561128",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3770024561135",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "3770024561227",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "4000158744623",
+      "species": "Cat",
+      "terms": [
+        "turkey",
+        "beef",
+        "pork",
+        "poultry"
+      ]
+    },
+    {
+      "code": "4002064514819",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "4003572990850",
+      "species": "Dog",
+      "terms": [
+        "lachs"
+      ]
+    },
+    {
+      "code": "4008239346056",
+      "species": "Dog",
+      "terms": [
+        "beef"
+      ]
+    },
+    {
+      "code": "4008429055331",
+      "species": "Cat",
+      "terms": [
+        "beef"
+      ]
+    },
+    {
+      "code": "4008429055881",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "4008429067860",
+      "species": "Cat",
+      "terms": [
+        "huhn"
+      ]
+    },
+    {
+      "code": "4008429081767",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "huhn"
+      ]
+    },
+    {
+      "code": "4008429151132",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "4008429151156",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "4008429156632",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "fish",
+        "salmon",
+        "turkey",
+        "tuna",
+        "beef",
+        "poultry"
+      ]
+    },
+    {
+      "code": "4008429160349",
+      "species": "Cat",
+      "terms": [
+        "turkey",
+        "maize"
+      ]
+    },
+    {
+      "code": "4011905313221",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "corn"
+      ]
+    },
+    {
+      "code": "4011905427348",
+      "species": "Cat",
+      "terms": [
+        "fish",
+        "tuna",
+        "chicken",
+        "potato"
+      ]
+    },
+    {
+      "code": "4012783114030",
+      "species": "Dog",
+      "terms": [
+        "pork"
+      ]
+    },
+    {
+      "code": "4017721737289",
+      "species": "Cat",
+      "terms": [
+        "huhn"
+      ]
+    },
+    {
+      "code": "4017721837194",
+      "species": "Cat",
+      "terms": [
+        "huhn"
+      ]
+    },
+    {
+      "code": "4017721837286",
+      "species": "Cat",
+      "terms": [
+        "huhn"
+      ]
+    },
+    {
+      "code": "4017721838252",
+      "species": "Cat",
+      "terms": [
+        "huhn",
+        "lachs"
+      ]
+    },
+    {
+      "code": "4021158322864",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "4027245008505",
+      "species": "Cat",
+      "terms": [
+        "lachs"
+      ]
+    },
+    {
+      "code": "4027288280029",
+      "species": "Dog",
+      "terms": [
+        "reis"
+      ]
+    },
+    {
+      "code": "4027288280128",
+      "species": "Dog",
+      "terms": [
+        "reis"
+      ]
+    },
+    {
+      "code": "4027288280142",
+      "species": "Dog",
+      "terms": [
+        "reis",
+        "lachs"
+      ]
+    },
+    {
+      "code": "4027288280326",
+      "species": "Dog",
+      "terms": [
+        "reis"
+      ]
+    },
+    {
+      "code": "4047459007323",
+      "species": "Cat",
+      "terms": [
+        "duck"
+      ]
+    },
+    {
+      "code": "4047777095699",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "4047777102168",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon",
+        "pollo"
+      ]
+    },
+    {
+      "code": "4047777108689",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777108702",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777108733",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777108740",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777125013",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777125020",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777149781",
+      "species": "Dog",
+      "terms": [
+        "lachs"
+      ]
+    },
+    {
+      "code": "4047777149880",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777170877",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777177142",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777184539",
+      "species": "Cat",
+      "terms": [
+        "lamb"
+      ]
+    },
+    {
+      "code": "4047777216049",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "4047777239963",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "4047777240518",
+      "species": "Cat",
+      "terms": [
+        "riz",
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777240747",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777241768",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "riz",
+        "saumon"
+      ]
+    },
+    {
+      "code": "4047777251712",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "4048422102373",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "4048422122470",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz",
+        "pollo"
+      ]
+    },
+    {
+      "code": "4056489407225",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "4056489933700",
+      "species": "Dog",
+      "terms": [
+        "salmon",
+        "potato"
+      ]
+    },
+    {
+      "code": "4062911003309",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "4062911007529",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "4062911009592",
+      "species": "Cat",
+      "terms": [
+        "poultry",
+        "chicken"
+      ]
+    },
+    {
+      "code": "4062911018341",
+      "species": "Cat",
+      "terms": [
+        "turkey"
+      ]
+    },
+    {
+      "code": "4062911018365",
+      "species": "Cat",
+      "terms": [
+        "turkey",
+        "salmon"
+      ]
+    },
+    {
+      "code": "4062911018518",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "4088700198360",
+      "species": "Dog",
+      "terms": [
+        "poultry",
+        "lamb",
+        "beef",
+        "pork"
+      ]
+    },
+    {
+      "code": "4099100113082",
+      "species": "Cat",
+      "terms": [
+        "poultry",
+        "water",
+        "turkey",
+        "chicken",
+        "fish"
+      ]
+    },
+    {
+      "code": "4099100129434",
+      "species": "Dog",
+      "terms": [
+        "salmon",
+        "chicken",
+        "peas",
+        "fish"
+      ]
+    },
+    {
+      "code": "4099100129441",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "rice",
+        "peas",
+        "fish",
+        "egg"
+      ]
+    },
+    {
+      "code": "4250078990307",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "4251276202223",
+      "species": "Dog",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "4260077042822",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "4260077049159",
+      "species": "Cat",
+      "terms": [
+        "lachs",
+        "reis",
+        "saumon",
+        "riz"
+      ]
+    },
+    {
+      "code": "4260358511474",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "4260358514406",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "4260358515731",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "4260358516486",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "fish"
+      ]
+    },
+    {
+      "code": "4260358517094",
+      "species": "Dog",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "4260358519005",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "4260385920249",
+      "species": "Dog",
+      "terms": [
+        "reis"
+      ]
+    },
+    {
+      "code": "4260493548687",
+      "species": "Dog",
+      "terms": [
+        "lachs"
+      ]
+    },
+    {
+      "code": "4311596625079",
+      "species": "Dog",
+      "terms": [
+        "lachs"
+      ]
+    },
+    {
+      "code": "4770608262044",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "4770608262075",
+      "species": "Cat",
+      "terms": [
+        "saumon",
+        "poulet"
+      ]
+    },
+    {
+      "code": "4771317456335",
+      "species": "Dog",
+      "terms": [
+        "poultry",
+        "maize",
+        "wheat"
+      ]
+    },
+    {
+      "code": "4897097263182",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "5000161032433",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "5000166157827",
+      "species": "Cat",
+      "terms": [
+        "fish",
+        "salmon"
+      ]
+    },
+    {
+      "code": "5000239058747",
+      "species": "Dog",
+      "terms": [
+        "duck"
+      ]
+    },
+    {
+      "code": "5010394133852",
+      "species": "Dog",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "5013919007980",
+      "species": "Dog",
+      "terms": [
+        "wheat"
+      ]
+    },
+    {
+      "code": "5021952119911",
+      "species": "Dog",
+      "terms": [
+        "water",
+        "potato"
+      ]
+    },
+    {
+      "code": "5023538101655",
+      "species": "Cat",
+      "terms": [
+        "tuna",
+        "salmon"
+      ]
+    },
+    {
+      "code": "5023833038090",
+      "species": "Dog",
+      "terms": [
+        "duck",
+        "potato",
+        "peas"
+      ]
+    },
+    {
+      "code": "5025730005311",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "potato",
+        "peas",
+        "salmon"
+      ]
+    },
+    {
+      "code": "5029040011703",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "5056008824204",
+      "species": "Dog",
+      "terms": [
+        "salmon",
+        "potato",
+        "fish"
+      ]
+    },
+    {
+      "code": "5056273602781",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "5056273603078",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "5056273609100",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "5060122490047",
+      "species": "Cat",
+      "terms": [
+        "tuna",
+        "fish",
+        "rice"
+      ]
+    },
+    {
+      "code": "5060122490054",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "rice"
+      ]
+    },
+    {
+      "code": "5060122490078",
+      "species": "Cat",
+      "terms": [
+        "tuna",
+        "fish",
+        "rice"
+      ]
+    },
+    {
+      "code": "5060122490412",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "rice"
+      ]
+    },
+    {
+      "code": "5060122491365",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "potato",
+        "poultry",
+        "salmon",
+        "egg"
+      ]
+    },
+    {
+      "code": "5060122491389",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "potato",
+        "poultry",
+        "egg",
+        "salmon"
+      ]
+    },
+    {
+      "code": "5060122492072",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "rice"
+      ]
+    },
+    {
+      "code": "5060176542907",
+      "species": "Dog",
+      "terms": [
+        "water",
+        "eggs"
+      ]
+    },
+    {
+      "code": "5060184243322",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "5060184243421",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "5060333433451",
+      "species": "Cat",
+      "terms": [
+        "fish",
+        "rice"
+      ]
+    },
+    {
+      "code": "5060333438012",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "rice"
+      ]
+    },
+    {
+      "code": "5060475830576",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "rice",
+        "salmon"
+      ]
+    },
+    {
+      "code": "5060539070610",
+      "species": "Dog",
+      "terms": [
+        "turkey"
+      ]
+    },
+    {
+      "code": "5060605830018",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "5099323006610",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "peas"
+      ]
+    },
+    {
+      "code": "5400116992216",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "5407007142101",
+      "species": "Dog",
+      "terms": [
+        "potato"
+      ]
+    },
+    {
+      "code": "5407009640445",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "5407009640452",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "5407009640476",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "5407009641039",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "5407009646690",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "5425039486215",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "5425039486246",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "5600118231133",
+      "species": "Dog",
+      "terms": [
+        "duck",
+        "chicken",
+        "potato",
+        "peas"
+      ]
+    },
+    {
+      "code": "5600775323653",
+      "species": "Cat",
+      "terms": [
+        "saumon",
+        "poulet"
+      ]
+    },
+    {
+      "code": "5705833080520",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "water"
+      ]
+    },
+    {
+      "code": "5705833215168",
+      "species": "Dog",
+      "terms": [
+        "duck"
+      ]
+    },
+    {
+      "code": "5705833215748",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "corn",
+        "rice",
+        "wheat"
+      ]
+    },
+    {
+      "code": "5900951258602",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "5900951259418",
+      "species": "Cat",
+      "terms": [
+        "huhn"
+      ]
+    },
+    {
+      "code": "5900951299797",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "5998749117750",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "5998749117774",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "5998749125540",
+      "species": "Dog",
+      "terms": [
+        "huhn"
+      ]
+    },
+    {
+      "code": "5998749129111",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "5998749133620",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "5999559593048",
+      "species": "Dog",
+      "terms": [
+        "lamb",
+        "peas"
+      ]
+    },
+    {
+      "code": "5999559593062",
+      "species": "Dog",
+      "terms": [
+        "turkey",
+        "peas"
+      ]
+    },
+    {
+      "code": "5999559594960",
+      "species": "Dog",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "5999559594977",
+      "species": "Dog",
+      "terms": [
+        "salmon"
+      ]
+    },
+    {
+      "code": "5999559594991",
+      "species": "Dog",
+      "terms": [
+        "beef"
+      ]
+    },
+    {
+      "code": "5999559596216",
+      "species": "Dog",
+      "terms": [
+        "beef"
+      ]
+    },
+    {
+      "code": "5999559596988",
+      "species": "Dog",
+      "terms": [
+        "lamb"
+      ]
+    },
+    {
+      "code": "5999559597299",
+      "species": "Dog",
+      "terms": [
+        "lamb"
+      ]
+    },
+    {
+      "code": "5999559597626",
+      "species": "Cat",
+      "terms": [
+        "turkey"
+      ]
+    },
+    {
+      "code": "5999559597633",
+      "species": "Cat",
+      "terms": [
+        "beef"
+      ]
+    },
+    {
+      "code": "5999559597640",
+      "species": "Cat",
+      "terms": [
+        "fish",
+        "salmon"
+      ]
+    },
+    {
+      "code": "5999559597657",
+      "species": "Cat",
+      "terms": [
+        "poultry"
+      ]
+    },
+    {
+      "code": "5999559597664",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "6001069034436",
+      "species": "Cat",
+      "terms": [
+        "fish"
+      ]
+    },
+    {
+      "code": "6074700014050",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "beef",
+        "water",
+        "pork"
+      ]
+    },
+    {
+      "code": "6091008211288",
+      "species": "Dog",
+      "terms": [
+        "fish",
+        "chicken",
+        "potato"
+      ]
+    },
+    {
+      "code": "6430066380121",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "potato"
+      ]
+    },
+    {
+      "code": "67580002",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "7300330049339",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "salmon",
+        "pork"
+      ]
+    },
+    {
+      "code": "7350049329055",
+      "species": "Dog",
+      "terms": [
+        "riz",
+        "poulet"
+      ]
+    },
+    {
+      "code": "7501777001151",
+      "species": "Cat",
+      "terms": [
+        "pollo",
+        "arroz"
+      ]
+    },
+    {
+      "code": "7506425661459",
+      "species": "Dog",
+      "terms": [
+        "pollo",
+        "arroz"
+      ]
+    },
+    {
+      "code": "7610376164249",
+      "species": "Cat",
+      "terms": [
+        "poultry",
+        "pork"
+      ]
+    },
+    {
+      "code": "7613031446056",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "7613033562792",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "rice",
+        "maize",
+        "poultry",
+        "egg",
+        "wheat",
+        "fish"
+      ]
+    },
+    {
+      "code": "7613033564673",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "7613033566417",
+      "species": "Cat",
+      "terms": [
+        "saumon",
+        "riz"
+      ]
+    },
+    {
+      "code": "7613034129376",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "7613034452481",
+      "species": "Cat",
+      "terms": [
+        "saumon",
+        "water"
+      ]
+    },
+    {
+      "code": "7613034464927",
+      "species": "Cat",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "7613034582324",
+      "species": "Cat",
+      "terms": [
+        "duck",
+        "fish"
+      ]
+    },
+    {
+      "code": "7613034940377",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "7613035114920",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "7613035378612",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "7613035379053",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "7613035438538",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "7613036140706",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "7613036269582",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "7613036484770",
+      "species": "Cat",
+      "terms": [
+        "fish",
+        "water"
+      ]
+    },
+    {
+      "code": "7613036508346",
+      "species": "Cat",
+      "terms": [
+        "saumon",
+        "riz"
+      ]
+    },
+    {
+      "code": "7613037978018",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "7791416078518",
+      "species": "Cat",
+      "terms": [
+        "pollo",
+        "arroz"
+      ]
+    },
+    {
+      "code": "7802575534279",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "7897348205302",
+      "species": "Dog",
+      "terms": [
+        "arroz"
+      ]
+    },
+    {
+      "code": "7898242036207",
+      "species": "Cat",
+      "terms": [
+        "arroz"
+      ]
+    },
+    {
+      "code": "7898242036214",
+      "species": "Cat",
+      "terms": [
+        "arroz"
+      ]
+    },
+    {
+      "code": "7898256300967",
+      "species": "Dog",
+      "terms": [
+        "arroz"
+      ]
+    },
+    {
+      "code": "7908320403149",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "7908320403309",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8000965201278",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8001154000849",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8001154121193",
+      "species": "Cat",
+      "terms": [
+        "huhn",
+        "reis"
+      ]
+    },
+    {
+      "code": "8001154125603",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "eggs",
+        "egg"
+      ]
+    },
+    {
+      "code": "8002754100571",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "duck",
+        "potato"
+      ]
+    },
+    {
+      "code": "8005852753076",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "riz"
+      ]
+    },
+    {
+      "code": "8007520012171",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8010276025197",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8025916119235",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8030582016160",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8032573040666",
+      "species": "Cat",
+      "terms": [
+        "riz"
+      ]
+    },
+    {
+      "code": "8033954555403",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8056039250000",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8279170154154",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "8410650171029",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8410650227443",
+      "species": "Cat",
+      "terms": [
+        "saumon",
+        "riz"
+      ]
+    },
+    {
+      "code": "8410650271606",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "8429037016280",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon",
+        "riz",
+        "lachs",
+        "huhn"
+      ]
+    },
+    {
+      "code": "8429037016525",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "8437002535667",
+      "species": "Dog",
+      "terms": [
+        "saumon"
+      ]
+    },
+    {
+      "code": "8445290024527",
+      "species": "Cat",
+      "terms": [
+        "huhn",
+        "lachs"
+      ]
+    },
+    {
+      "code": "8445290098917",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8445290109491",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8445290109583",
+      "species": "Cat",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8445290950154",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "8480000133328",
+      "species": "Dog",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8480000521187",
+      "species": "Dog",
+      "terms": [
+        "pollo"
+      ]
+    },
+    {
+      "code": "8595602508365",
+      "species": "Dog",
+      "terms": [
+        "rice",
+        "chicken",
+        "salmon"
+      ]
+    },
+    {
+      "code": "8595602512225",
+      "species": "Cat",
+      "terms": [
+        "saumon",
+        "poulet"
+      ]
+    },
+    {
+      "code": "8595602512300",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "8595602512348",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "8595602521449",
+      "species": "Cat",
+      "terms": [
+        "salmon",
+        "peas",
+        "chicken",
+        "water"
+      ]
+    },
+    {
+      "code": "8595602527397",
+      "species": "Cat",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "8595602527441",
+      "species": "Cat",
+      "terms": [
+        "salmon",
+        "chicken",
+        "peas"
+      ]
+    },
+    {
+      "code": "8595602537525",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "turkey"
+      ]
+    },
+    {
+      "code": "8595602537549",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "duck"
+      ]
+    },
+    {
+      "code": "8595602537570",
+      "species": "Cat",
+      "terms": [
+        "chicken"
+      ]
+    },
+    {
+      "code": "8595681801463",
+      "species": "Dog",
+      "terms": [
+        "pork",
+        "chicken",
+        "lamb",
+        "potato"
+      ]
+    },
+    {
+      "code": "8698995011242",
+      "species": "Cat",
+      "terms": [
+        "wheat",
+        "corn",
+        "rice"
+      ]
+    },
+    {
+      "code": "8710255150543",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "turkey",
+        "maize",
+        "pork",
+        "fish"
+      ]
+    },
+    {
+      "code": "8710429018051",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "corn",
+        "rice",
+        "lamb",
+        "fish"
+      ]
+    },
+    {
+      "code": "8712606974587",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "8712606975218",
+      "species": "Cat",
+      "terms": [
+        "riz",
+        "saumon"
+      ]
+    },
+    {
+      "code": "8714265000188",
+      "species": "Cat",
+      "terms": [
+        "huhn"
+      ]
+    },
+    {
+      "code": "8714265071362",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "wheat"
+      ]
+    },
+    {
+      "code": "8714265973154",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "8714265975462",
+      "species": "Dog",
+      "terms": [
+        "wheat",
+        "corn"
+      ]
+    },
+    {
+      "code": "8714265975813",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "8714831500012",
+      "species": "Dog",
+      "terms": [
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "8716811030540",
+      "species": "Dog",
+      "terms": [
+        "duck",
+        "rice"
+      ]
+    },
+    {
+      "code": "8717249774662",
+      "species": "Dog",
+      "terms": [
+        "rice",
+        "chicken"
+      ]
+    },
+    {
+      "code": "8717249776390",
+      "species": "Dog",
+      "terms": [
+        "chicken",
+        "beef"
+      ]
+    },
+    {
+      "code": "8717249817321",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "8720299276567",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "maize",
+        "wheat",
+        "peas",
+        "salmon",
+        "water",
+        "poulet",
+        "saumon"
+      ]
+    },
+    {
+      "code": "8850127000658",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "lamb",
+        "poultry",
+        "fish"
+      ]
+    },
+    {
+      "code": "8853301000987",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "turkey",
+        "duck",
+        "beef",
+        "wheat"
+      ]
+    },
+    {
+      "code": "8853301003506",
+      "species": "Cat",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "8853301003537",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "wheat"
+      ]
+    },
+    {
+      "code": "8853301300100",
+      "species": "Dog",
+      "terms": [
+        "poulet"
+      ]
+    },
+    {
+      "code": "9003579310496",
+      "species": "Cat",
+      "terms": [
+        "turkey",
+        "fish"
+      ]
+    },
+    {
+      "code": "9300605102439",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "poultry",
+        "wheat",
+        "corn",
+        "beef",
+        "lamb",
+        "salmon",
+        "tuna",
+        "pork",
+        "rice"
+      ]
+    },
+    {
+      "code": "9300633554095",
+      "species": "Dog",
+      "terms": [
+        "poultry",
+        "beef",
+        "wheat",
+        "rice"
+      ]
+    },
+    {
+      "code": "9310768113128",
+      "species": "Cat",
+      "terms": [
+        "tuna",
+        "chicken",
+        "salmon"
+      ]
+    },
+    {
+      "code": "9319185005238",
+      "species": "Cat",
+      "terms": [
+        "tuna",
+        "poultry",
+        "pork",
+        "beef",
+        "lamb",
+        "chicken"
+      ]
+    },
+    {
+      "code": "9319185007829",
+      "species": "Cat",
+      "terms": [
+        "poultry",
+        "pork",
+        "beef",
+        "lamb",
+        "tuna",
+        "fish"
+      ]
+    },
+    {
+      "code": "9319185254995",
+      "species": "Cat",
+      "terms": [
+        "poultry",
+        "peas",
+        "beef",
+        "turkey"
+      ]
+    },
+    {
+      "code": "9334214058764",
+      "species": "Cat",
+      "terms": [
+        "chicken",
+        "beef",
+        "pork"
+      ]
+    },
+    {
+      "code": "9400539191414",
+      "species": "Dog",
+      "terms": [
+        "chicken"
+      ]
+    }
+  ]
+}

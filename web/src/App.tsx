@@ -8,12 +8,7 @@ import { PublicLayout } from './layouts/PublicLayout'
 import { DashboardLayout } from './layouts/DashboardLayout'
 import { AboutPage, HomePage } from './pages/public/InfoPages'
 import { MarketplacePage, ProductDetailsPage } from './pages/public/MarketplacePages'
-import {
-  ForgotPasswordPage,
-  LoginPage,
-  RegisterPage,
-  ResetPasswordPage,
-} from './pages/public/AuthPages'
+import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from './pages/public/AuthPages'
 import { OwnerDashboard } from './pages/owner/OwnerDashboard'
 import { PetsPage } from './pages/owner/PetsPage'
 import {
@@ -37,6 +32,11 @@ import {
   AdminVendorsPage,
 } from './pages/admin/AdminPages'
 
+import Research from './pages/Research'
+import { Care } from './pages/Care'
+import { Community, Visits } from './pages/Network'
+import { Scanner } from './pages/Scanner'
+import { Operations } from './pages/Operations'
 function PageNavigation() {
   const { pathname } = useLocation()
   const navigation = useNavigationType()
@@ -44,7 +44,9 @@ function PageNavigation() {
     if (navigation !== 'POP') window.scrollTo(0, 0)
     const segment = pathname.split('/').filter(Boolean).pop()
     const name = pathname.startsWith('/marketplace/') ? 'Product details' : segment?.replace(/-/g, ' ')
-    document.title = name ? name[0].toUpperCase() + name.slice(1) + ' · Petopia' : 'Petopia · Cat & dog nutrition'
+    document.title = name
+      ? name[0].toUpperCase() + name.slice(1) + ' · Petopia'
+      : 'Petopia · Cat & dog nutrition'
   }, [pathname, navigation])
   return null
 }
@@ -56,9 +58,8 @@ export function App() {
         <div className="max-w-md rounded-xl border border-amber-200 bg-white p-6 shadow-sm">
           <h1 className="text-lg font-bold text-slate-900">Supabase Configuration Missing</h1>
           <p className="mt-2 text-sm text-slate-600">
-            Please set <code>VITE_SUPABASE_URL</code> and{' '}
-            <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in <code>web/.env</code> and restart the
-            dev server.
+            Please set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in{' '}
+            <code>web/.env</code> and restart the dev server.
           </p>
         </div>
       </div>
@@ -74,6 +75,7 @@ export function App() {
             {/* Public routes */}
             <Route element={<PublicLayout />}>
               <Route path="/" element={<HomePage />} />
+              <Route path="/research" element={<Research />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/marketplace" element={<MarketplacePage />} />
               <Route path="/marketplace/:id" element={<ProductDetailsPage />} />
@@ -92,6 +94,10 @@ export function App() {
                 </ProtectedRoute>
               }
             >
+              <Route path="visits" element={<Visits />} />
+              <Route path="community" element={<Community />} />
+              <Route path="care" element={<Care />} />
+              <Route path="scan" element={<Scanner />} />
               <Route index element={<OwnerDashboard />} />
               <Route path="pets" element={<PetsPage />} />
               <Route path="recommendations" element={<RecommendationsPage />} />
@@ -109,6 +115,9 @@ export function App() {
                 </ProtectedRoute>
               }
             >
+              <Route path="visits" element={<Visits />} />
+              <Route path="community" element={<Community />} />
+              <Route path="insights" element={<Operations />} />
               <Route index element={<VendorDashboard />} />
               <Route path="profile" element={<VendorProfilePage />} />
               <Route path="products" element={<VendorProductsPage />} />
@@ -124,6 +133,9 @@ export function App() {
                 </ProtectedRoute>
               }
             >
+              <Route path="visits" element={<Visits />} />
+              <Route path="community" element={<Community />} />
+              <Route path="insights" element={<Operations />} />
               <Route index element={<AdminDashboard />} />
               <Route path="products" element={<AdminProductsPage />} />
               <Route path="vendors" element={<AdminVendorsPage />} />

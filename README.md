@@ -1,5 +1,7 @@
 # Petopia
 
+See the [Petopia 2.0 FYP guide](docs/petopia-2.md) for the demo, new workflows, benchmark results and release checks.
+
 **AI-Powered Pet Nutrition Recommendation and Organic Pet Marketplace**  
 University Final Year Project (FYP)
 

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/models.dart';
 import '../state/cart_controller.dart';
 import 'admin_screens.dart';
+import 'care_screen.dart';
 import 'marketplace_screen.dart';
 import 'owner_screens.dart';
 import 'vendor_screens.dart';
@@ -147,6 +148,14 @@ class _HomeShellState extends State<HomeShell> {
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
+          if (role == 'owner')
+            IconButton(
+              tooltip: 'Care and label scanner',
+              icon: const Icon(Icons.favorite_outline),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const CareScreen())),
+            ),
           IconButton(
             tooltip: 'Profile',
             icon: const Icon(Icons.person_outline),

@@ -1,8 +1,55 @@
+import { Inbox, Bulletin } from '../components/Workspace'
+import { ThemeSwitch } from '../components/ThemeSwitch'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { StatusBadge } from '../components/UI'
+
+import {
+  LayoutDashboard,
+  CalendarDays,
+  HeartPulse,
+  ScanLine,
+  MessagesSquare,
+  PawPrint,
+  Sparkles,
+  ShoppingBag,
+  ShoppingCart,
+  Package,
+  UserRound,
+  ChartColumn,
+  Store,
+  Tags,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
+const icons: Record<string, LucideIcon> = {
+  care: HeartPulse,
+  scan: ScanLine,
+  community: MessagesSquare,
+  visits: CalendarDays,
+  pets: PawPrint,
+  recommendations: Sparkles,
+  marketplace: ShoppingBag,
+  cart: ShoppingCart,
+  orders: Package,
+  profile: UserRound,
+  insights: ChartColumn,
+  vendors: Store,
+  products: ShoppingBag,
+  categories: Tags,
+  users: Users,
+}
+function NavText({ item }: { item: NavItem }) {
+  const Icon = icons[item.to.split('/').pop() || ''] || LayoutDashboard
+  return (
+    <span className="flex gap-3 items-center">
+      <Icon size={17} className="shrink-0" />
+      {item.label}
+    </span>
+  )
+}
 
 interface NavItem {
   to: string
@@ -12,6 +59,10 @@ interface NavItem {
 
 const OWNER_NAV: NavItem[] = [
   { to: '/owner', label: 'Overview', end: true },
+  { to: '/owner/care', label: 'Care journal' },
+  { to: '/owner/scan', label: 'Label scanner & assistant' },
+  { to: '/owner/visits', label: 'Vet appointments' },
+  { to: '/owner/community', label: 'Community' },
   { to: '/owner/pets', label: 'My Pets' },
   { to: '/owner/recommendations', label: 'AI Recommendations' },
   { to: '/marketplace', label: 'Marketplace' },
@@ -22,6 +73,9 @@ const OWNER_NAV: NavItem[] = [
 
 const VENDOR_NAV: NavItem[] = [
   { to: '/vendor', label: 'Overview', end: true },
+  { to: '/vendor/insights', label: 'Insights & operations' },
+  { to: '/vendor/visits', label: 'Vet appointments' },
+  { to: '/vendor/community', label: 'Community' },
   { to: '/vendor/profile', label: 'Vendor Profile' },
   { to: '/vendor/products', label: 'My Products' },
   { to: '/vendor/orders', label: 'Customer Orders' },
@@ -29,6 +83,9 @@ const VENDOR_NAV: NavItem[] = [
 
 const ADMIN_NAV: NavItem[] = [
   { to: '/admin', label: 'Overview', end: true },
+  { to: '/admin/insights', label: 'Insights & operations' },
+  { to: '/admin/visits', label: 'Vet appointments' },
+  { to: '/admin/community', label: 'Community' },
   { to: '/admin/products', label: 'Product Approvals' },
   { to: '/admin/vendors', label: 'Vendors' },
   { to: '/admin/categories', label: 'Categories' },
@@ -45,11 +102,7 @@ export function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const navItems =
-    profile?.role === 'admin'
-      ? ADMIN_NAV
-      : profile?.role === 'vendor'
-        ? VENDOR_NAV
-        : OWNER_NAV
+    profile?.role === 'admin' ? ADMIN_NAV : profile?.role === 'vendor' ? VENDOR_NAV : OWNER_NAV
 
   const handleSignOut = async () => {
     setSigningOut(true)
@@ -64,7 +117,7 @@ export function DashboardLayout() {
   }
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition ${
+    `flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
       isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100'
     }`
 
@@ -78,7 +131,7 @@ export function DashboardLayout() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:visible ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:visible ${
           sidebarOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
@@ -96,6 +149,9 @@ export function DashboardLayout() {
           </button>
         </div>
 
+        <div className="flex justify-between items-center px-5 pt-3 text-sm font-semibold">
+          <Inbox /> <ThemeSwitch />
+        </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {navItems.map((item) => (
             <NavLink
@@ -105,7 +161,7 @@ export function DashboardLayout() {
               className={linkClass}
               onClick={() => setSidebarOpen(false)}
             >
-              <span>{item.label}</span>
+              <NavText item={item} />
               {item.to === '/owner/cart' && itemCount > 0 && (
                 <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-semibold text-white">
                   {itemCount}
@@ -124,7 +180,11 @@ export function DashboardLayout() {
               {profile?.role && <StatusBadge status={profile.role} />}
             </div>
           </div>
-          {logoutFailed && <p role="alert" className="mb-2 text-sm text-red-700">Couldn’t log out. Please retry.</p>}
+          {logoutFailed && (
+            <p role="alert" className="mb-2 text-sm text-red-700">
+              Couldn’t log out. Please retry.
+            </p>
+          )}
           <button
             type="button"
             disabled={signingOut}
@@ -146,15 +206,14 @@ export function DashboardLayout() {
           >
             Menu
           </button>
-          <span className="text-sm font-semibold capitalize text-slate-800">
-            {profile?.role} Panel
-          </span>
+          <span className="text-sm font-semibold capitalize text-slate-800">{profile?.role} Panel</span>
           <Link to="/" className="text-sm font-medium text-blue-600">
             Home
           </Link>
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+          <Bulletin />
           <Outlet />
         </main>
       </div>

@@ -1,3 +1,4 @@
+import {hybridScore,preferenceScore,speciesMatch} from './ranking.ts'
 import { createClient } from "@supabase/supabase-js";
 
 const CORS_HEADERS = {
@@ -10,6 +11,10 @@ const DISCLAIMER =
   "AI recommendations are informational only and do not constitute veterinary diagnosis, treatment, or prescriptions. Always confirm suitability with a licensed veterinarian, especially for pets with allergies or health conditions.";
 
 interface ProductRow {
+  species: string|null;
+  expires_on: string|null;
+  similarity?: number;
+  matchScore?: number;
   id: string;
   name: string;
   description: string;
@@ -28,6 +33,7 @@ interface RecommendationItem {
 }
 
 interface ValidatedRecommendation {
+  match_score: number;
   product_id: string;
   name: string;
   category: string | null;
@@ -145,7 +151,7 @@ async function rankCatalog(
       [product.name, product.categories?.name, product.ingredients, product.description].join(" "),
     );
     const score = query.reduce((sum, value, i) => sum + value * vector[i], 0);
-    scores.push({ score, product });
+    product.similarity=score; scores.push({ score, product });
   }
   return scores.sort((a, b) => b.score - a.score).map(({ product }) => product);
 }
@@ -217,25 +223,24 @@ Deno.serve(async (req: Request) => {
   }
 
   // Fetch ONLY approved marketplace products with ingredients & nutrition
-  const { data: products, error: prodError } = await userClient
-    .from("products")
-    .select(
-      "id, name, description, ingredients, nutritional_information, price, stock_quantity, image_url, categories(name)",
-    )
-    .eq("approval_status", "approved")
-    .gt("stock_quantity", 0)
-    .limit(50);
-
-  if (prodError) {
-    return jsonResponse({ error: "Failed to fetch approved products." }, 500);
+  const products: ProductRow[] = [];
+  for(let offset=0;;offset+=250){
+    const {data,error}=await userClient.from("products")
+      .select("id,species,expires_on,name,description,ingredients,nutritional_information,price,stock_quantity,image_url,categories(name),vendor_profiles!inner(approval_status)")
+      .eq("approval_status","approved").eq("vendor_profiles.approval_status","approved").gt("stock_quantity",0)
+      .order("id").range(offset,offset+249);
+    if(error) return jsonResponse({error:"Failed to fetch approved products."},500);
+    products.push(...(data as unknown as ProductRow[]))
+    if(data.length<250)break
   }
-
+  const {data:votes}=await userClient.from("personal_products").select("product_id,kind").neq("kind","saved")
+  const feedback=new Map<string,string>((votes||[]).map(v=>[v.product_id,v.kind] as [string,string]))
+  const today=new Date().toISOString().slice(0,10)
   const allergyTokens = parseAllergyTokens(pet.allergies);
   const catalog = ((products ?? []) as unknown as ProductRow[]).filter((product) => {
     const label = `${product.categories?.name ?? ""} ${product.name}`;
-    const forDogs = /\b(dogs?|pupp(?:y|ies)|canine)\b/i.test(label);
-    const forCats = /\b(cats?|kittens?|feline)\b/i.test(label);
-    const matches = pet.species === "Dog" ? forDogs && !forCats : forCats && !forDogs;
+    if(product.expires_on&&product.expires_on<today)return false
+    const matches=speciesMatch(pet.species,product.species,label)
     const { warnings, ingredientsUnknown } = checkAllergyConflicts(allergyTokens, product);
     return matches && !ingredientsUnknown && warnings.length === 0;
   });
@@ -248,10 +253,19 @@ Deno.serve(async (req: Request) => {
     );
   }
 
+  const preferences=pet.dietary_preferences
+  function score(products:ProductRow[],useEmbeddings:boolean){
+    for(const product of products){
+      const preference=preferenceScore(preferences,[product.name,product.description,product.ingredients].join(" "))
+      product.matchScore=hybridScore(useEmbeddings?product.similarity??null:null,preference,feedback.get(product.id))
+    }
+    return products.slice().sort((a,b)=>(b.matchScore! - a.matchScore!)||a.price-b.price||a.id.localeCompare(b.id))
+  }
+  const shortlist=score(catalog,false)
   const productMap = new Map<string, ProductRow>(catalog.map((p) => [p.id, p]));
   const getGeminiSuggestions = async (apiKey: string): Promise<Suggestions> => {
     // Build compact catalog context for Gemini (no unnecessary user PII)
-    const catalogContext = catalog.map((p) => ({
+    const catalogContext = shortlist.slice(0,30).map((p) => ({
       id: p.id,
       name: p.name,
       category: p.categories?.name ?? null,
@@ -343,7 +357,7 @@ Deno.serve(async (req: Request) => {
       // A cold model download must not hold up filtered catalog results.
       const deadline = AbortSignal.timeout(15000);
       matches = await Promise.race([
-        rankCatalog(catalog, pet, deadline),
+        rankCatalog(shortlist.slice(0,30), pet, deadline),
         new Promise<never>((_, reject) => {
           deadline.addEventListener("abort", () => reject(deadline.reason), { once: true });
         }),
@@ -352,11 +366,13 @@ Deno.serve(async (req: Request) => {
       console.warn("Local embeddings unavailable:", String(error).slice(0, 180));
       model = "catalog-filter";
     }
+    matches=score(matches.length===catalog.length?matches:shortlist,model==="gte-small")
+    if(model==="gte-small")matches=matches.filter(p=>p.similarity!==undefined)
     suggestions = {
       summary: model === "gte-small"
-        ? `Ranked by similarity to ${pet.name}'s profile and preferences using local AI.`
+        ? `Ranked for ${pet.name} by text similarity, stated preferences and available product feedback. Match scores are relevance estimates only.`
         : "AI ranking unavailable. Showing catalog matches by species and listed ingredients.",
-      recommendations: matches.slice(0, 3).map((product) => ({
+      recommendations: matches.slice(0, 5).map((product) => ({
         product_id: product.id,
         reason: `Listed for ${pet.species.toLowerCase()}s. Ingredients include ${
           product.ingredients.slice(0, 120)
@@ -385,6 +401,7 @@ Deno.serve(async (req: Request) => {
     );
 
     validated.push({
+      match_score: realProduct.matchScore??0,
       product_id: realProduct.id,
       name: realProduct.name,
       category: realProduct.categories?.name ?? null,
@@ -406,7 +423,7 @@ Deno.serve(async (req: Request) => {
       ingredients_unknown: ingredientsUnknown,
     });
 
-    if (validated.length >= 3) break;
+    if (validated.length >= 5) break;
   }
 
   const resultRecord = {

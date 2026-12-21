@@ -210,7 +210,7 @@ export async function reviewVendor(vendorId: string, status: ApprovalStatus): Pr
 // ---- Products ----
 
 const PRODUCT_SELECT =
-  'id, vendor_id, category_id, name, description, ingredients, nutritional_information, price, stock_quantity, image_url, approval_status, rejection_reason, created_at, updated_at, categories(id, name), vendor_profiles(id, business_name, approval_status)'
+  'id, species, expires_on, pack_grams, gallery, vendor_id, category_id, name, description, ingredients, nutritional_information, price, stock_quantity, image_url, approval_status, rejection_reason, created_at, updated_at, categories(id, name), vendor_profiles(id, business_name, approval_status)'
 
 export async function fetchApprovedProducts(options?: {
   search?: string
@@ -276,6 +276,10 @@ export async function fetchAllProducts(): Promise<Product[]> {
 }
 
 export interface ProductInput {
+ species:string
+ pack_grams:number|null
+ expires_on:string|null
+ gallery:string[]
   category_id: string
   name: string
   description: string
@@ -293,6 +297,7 @@ export async function saveProduct(
 ): Promise<Product> {
   const row = {
     category_id: input.category_id,
+    species:input.species || null,expires_on:input.expires_on,pack_grams:input.pack_grams,gallery:input.gallery,
     name: input.name.trim(),
     description: input.description.trim(),
     ingredients: input.ingredients.trim(),
@@ -338,7 +343,7 @@ export async function reviewProduct(
 // ---- Orders ----
 
 const ORDER_SELECT =
-  'id, owner_id, total_amount, delivery_address, payment_method, payment_status, order_status, created_at, profiles(full_name, email), order_items(id, order_id, product_id, quantity, unit_price_snapshot, subtotal, products(id, name, image_url, vendor_id))'
+  'id, checkout_id, discount, order_events(status,created_at), return_requests(reason,status), owner_id, total_amount, delivery_address, payment_method, payment_status, order_status, created_at, profiles(full_name, email), order_items(id, order_id, product_id, quantity, unit_price_snapshot, subtotal, products(id, name, image_url, vendor_id))'
 
 export async function fetchMyOrders(ownerId: string): Promise<Order[]> {
   const { data, error } = await supabase
@@ -365,8 +370,10 @@ export async function fetchVisibleOrders(): Promise<Order[]> {
 export async function placeOrderCod(
   deliveryAddress: string,
   items: { product_id: string; quantity: number }[],
+  coupon='',
 ): Promise<string> {
-  const { data, error } = await supabase.rpc('create_order_cod', {
+  const { data, error } = await supabase.rpc('checkout_v2', {
+    p_coupon:coupon,
     p_delivery_address: deliveryAddress.trim(),
     p_items: items,
   })
