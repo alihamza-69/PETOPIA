@@ -1,5 +1,7 @@
 # Petopia 2.0 release and FYP guide
 
+See the [domain, sequence and state diagrams](fyp-diagrams.md).
+
 ## Demo route
 
 1. Start at the [public label explorer](https://petopia-sandy.vercel.app/research). Change species, include a term and exclude another. Choose a record to inspect the source. This dataset is separate from inventory.
@@ -53,7 +55,7 @@ Live ranking scans approved inventory in pages of 250, checks availability, spec
 
 ## Verification and deployment
 
-Run `npm ci` and `npm run test:workspace` in web with Chrome and the documented public environment variables. This runs TypeScript, a production build, PGlite migrations, policy and transaction tests, benchmark assertions and browser tests with mocked responses at 375 and 1280 pixels. PGlite simulates Auth and Storage schemas. Hosted policies and actual devices require separate checks. Run Flutter analysis, tests and the signed release build from mobile per the setup guide.
+Run `npm ci` and `npm run test:workspace` in web with Chrome and the documented public environment variables. This runs TypeScript, a production build, PGlite migrations, policy and transaction tests, benchmark assertions and browser tests with mocked responses at 375 and 1280 pixels. Set TEST_OCR=1 when running the workspace test to include recognition of a synthetic English image with real browser OCR. This check requires internet access to the OCR resources. PGlite simulates Auth and Storage schemas. Hosted policies and actual devices require separate checks. Run Flutter analysis, tests and the signed release build from mobile per the setup guide.
 
 For the existing Supabase production project only, `node supabase/prepare-hosted.mjs` prints a temporary CLI work directory with migration versions matching hosted history. Pass it as `--workdir` to `supabase db push --dry-run` and inspect the project reference and pending files before applying. Never replay the original schema over production. For a clean local database use the numbered migrations directly. Deploy ai-recommendation with JWT verification. Publish the web directory to the existing Vercel project using production Vite variables.
 

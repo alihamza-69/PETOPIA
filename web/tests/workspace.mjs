@@ -47,7 +47,8 @@ try {
     await page.click('form button[type=submit]')
     await page.waitForURL(baseURL + 'owner')
     for (const path of [
-      'research','owner/care',
+      'research',
+      'owner/care',
       'owner/scan',
       'owner/visits',
       'owner/community',
@@ -66,7 +67,31 @@ try {
         path,
       )
       if (path === 'owner/scan') {
-        await page.fill('textarea', 'fish, rice')
+        if (process.env.TEST_OCR === '1' && width === 1280) {
+          const sample = await page.evaluate(() => {
+            const canvas = document.createElement('canvas')
+            canvas.width = 900
+            canvas.height = 160
+            const ctx = canvas.getContext('2d')
+            ctx.fillStyle = 'white'
+            ctx.fillRect(0, 0, 900, 160)
+            ctx.fillStyle = 'black'
+            ctx.font = '48px Arial'
+            ctx.fillText('Ingredients: fish, rice, peas', 30, 90)
+            return canvas.toDataURL().split(',')[1]
+          })
+          await page.setInputFiles('input[type=file]', {
+            name: 'label.png',
+            mimeType: 'image/png',
+            buffer: Buffer.from(sample, 'base64'),
+          })
+          await page.waitForFunction(
+            () => /fish/i.test(document.querySelector('textarea').value),
+            null,
+            { timeout: 45000 },
+          )
+          console.log('Real OCR passed on synthetic text')
+        } else await page.fill('textarea', 'fish, rice')
         await page.getByText('Check listed allergies').click()
         await page.getByText('Possible conflicts · fish').waitFor()
       }
