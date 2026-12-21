@@ -1,0 +1,118 @@
+{
+  "info": {
+    "name": "Petopia API & Edge Functions",
+    "description": "Postman collection for testing Petopia Supabase REST APIs, RPCs, and the ai-recommendation Edge Function. Fill collection variables locally — never commit secrets.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "SUPABASE_URL", "value": "https://aushxavtyjgfumocblgk.supabase.co" },
+    { "key": "SUPABASE_PUBLISHABLE_KEY", "value": "" },
+    { "key": "ACCESS_TOKEN", "value": "" },
+    { "key": "PET_ID", "value": "" },
+    { "key": "PRODUCT_ID", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth — Sign In (Get JWT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"owner@example.com\",\n  \"password\": \"your-password\"\n}"
+        },
+        "url": "{{SUPABASE_URL}}/auth/v1/token?grant_type=password"
+      }
+    },
+    {
+      "name": "Marketplace — List Public Categories",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/categories?select=id,name,description&order=name.asc"
+      }
+    },
+    {
+      "name": "Marketplace — List Approved Products",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,price,stock_quantity,approval_status,ingredients&approval_status=eq.approved"
+      }
+    },
+    {
+      "name": "RLS Check — Anon Blocked From Pets",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/pets?select=id,name"
+      }
+    },
+    {
+      "name": "Pets — List My Pets (Authenticated)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/pets?select=id,name,species,allergies"
+      }
+    },
+    {
+      "name": "Orders — Place COD Order (RPC)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"p_delivery_address\": \"House 12, Street 4, Lahore\",\n  \"p_items\": [\n    { \"product_id\": \"{{PRODUCT_ID}}\", \"quantity\": 1 }\n  ]\n}"
+        },
+        "url": "{{SUPABASE_URL}}/rest/v1/rpc/create_order_cod"
+      }
+    },
+    {
+      "name": "AI — Generate Recommendation (Edge Function)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pet_id\": \"{{PET_ID}}\"\n}"
+        },
+        "url": "{{SUPABASE_URL}}/functions/v1/ai-recommendation"
+      }
+    },
+    {
+      "name": "AI — Unauthenticated Rejected (Expect 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pet_id\": \"00000000-0000-0000-0000-000000000000\"\n}"
+        },
+        "url": "{{SUPABASE_URL}}/functions/v1/ai-recommendation"
+      }
+    }
+  ]
+}
