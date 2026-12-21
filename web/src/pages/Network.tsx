@@ -93,14 +93,12 @@ export function Visits() {
             submit={(f) =>
               act(() =>
                 read(
-                  db
-                    .from('vet_profiles')
-                    .insert({
-                      clinic: field(f, 'clinic'),
-                      city: field(f, 'city'),
-                      specialty: field(f, 'specialty'),
-                      fee: Number(field(f, 'fee')),
-                    }),
+                  db.from('vet_profiles').insert({
+                    clinic: field(f, 'clinic'),
+                    city: field(f, 'city'),
+                    specialty: field(f, 'specialty'),
+                    fee: Number(field(f, 'fee')),
+                  }),
                 ),
               )
             }
@@ -144,13 +142,11 @@ export function Visits() {
                     submit={(f) =>
                       act(() =>
                         read(
-                          db
-                            .from('appointments')
-                            .insert({
-                              pet_id: field(f, 'pet'),
-                              slot_id: field(f, 'slot'),
-                              reason: field(f, 'reason'),
-                            }),
+                          db.from('appointments').insert({
+                            pet_id: field(f, 'pet'),
+                            slot_id: field(f, 'slot'),
+                            reason: field(f, 'reason'),
+                          }),
                         ),
                       )
                     }
@@ -246,14 +242,12 @@ export function Community() {
       submit={(f, form) =>
         act(async () => {
           await read(
-            db
-              .from('posts')
-              .insert({
-                body: field(f, 'body'),
-                area: field(f, 'area') || null,
-                category: field(f, 'category') || 'Reply',
-                parent_id,
-              }),
+            db.from('posts').insert({
+              body: field(f, 'body'),
+              area: field(f, 'area') || null,
+              category: field(f, 'category') || 'Reply',
+              parent_id,
+            }),
           )
           form.reset()
         })
@@ -364,6 +358,24 @@ export function Community() {
         )
         .map((p) => (
           <article className="panel" key={p.id}>
+            {p.id.startsWith('dec02126-0004-') && (
+              <div className="flow mb-3">
+                <img
+                  className="rounded-full size-12 object-cover"
+                  src={'/showcase/pet-' + (1 + ((Number(p.id.slice(-4)) - 1) % 8)) + '.jpg'}
+                  alt=""
+                />
+                <b>
+                  {
+                    ['Luna', 'Bruno', 'Milo', 'Koda', 'Oreo', 'Maple', 'Misty', 'Shadow'][
+                      (Number(p.id.slice(-4)) - 1) % 8
+                    ]
+                  }
+                  ’s family
+                </b>
+                <small>Demo</small>
+              </div>
+            )}
             <small>
               {p.category} · {new Date(p.created_at).toLocaleString()} {p.author === uid ? ' · You' : ''}
             </small>

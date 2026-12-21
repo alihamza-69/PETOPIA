@@ -660,7 +660,7 @@ class _CartScreenState extends State<CartScreen> {
         );
       });
       if (!mounted || !placed) return;
-      showToast(context, 'Order placed. Pay in cash on delivery.');
+      showToast(context, 'Demo order saved. No delivery or payment.');
       widget.onOrderPlaced();
     } catch (e) {
       if (mounted) showToast(context, friendlyError(e), isError: true);
@@ -764,7 +764,7 @@ class _CartScreenState extends State<CartScreen> {
                       child: Text(
                         widget.cart.placing
                             ? 'Placing order...'
-                            : 'Place COD Order',
+                            : 'Place demo order (COD)',
                       ),
                     ),
                   ],

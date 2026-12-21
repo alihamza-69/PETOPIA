@@ -84,7 +84,45 @@ class _Account extends StatefulWidget {
 
 class _AccountState extends State<_Account> {
   final _cart = CartController();
-  late Future<UserProfile?> _profile = ApiService.instance.fetchMyProfile();
+  late Future<UserProfile?> _profile = _loadInitialProfile();
+
+  Future<UserProfile?> _loadInitialProfile() async {
+    final profile = await ApiService.instance.fetchMyProfile();
+    final db = Supabase.instance.client;
+    final metadata = db.auth.currentUser?.userMetadata;
+    final ids = metadata?['demo_cart'];
+    if (profile?.role == 'owner' &&
+        metadata?['showcase'] == 'petopia-fyp-v1' &&
+        ids is List &&
+        ids.isNotEmpty) {
+      try {
+        final rows = await db
+            .from('products')
+            .select()
+            .inFilter(
+              'id',
+              ids
+                  .whereType<String>()
+                  .where((id) => id.startsWith('dec02126-'))
+                  .take(3)
+                  .toList(),
+            )
+            .eq('approval_status', 'approved')
+            .gt('stock_quantity', 1);
+        if (mounted && _cart.itemCount == 0) {
+          for (final row in rows) {
+            _cart.addProduct(
+              Product.fromMap(row),
+              _cart.itemCount == 0 ? 2 : 1,
+            );
+          }
+        }
+      } catch (_) {
+        // A sample basket must never block account access.
+      }
+    }
+    return profile;
+  }
 
   @override
   void dispose() {

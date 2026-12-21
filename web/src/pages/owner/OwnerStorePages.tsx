@@ -67,7 +67,7 @@ export function CartPage() {
     <div>
       <PageHeader
         title="Shopping Cart"
-        subtitle="Review your items and pay in cash when your order arrives."
+        subtitle="FYP checkout · Use a sample address. No payment or delivery will take place."
       />
 
       {error && <Alert tone="error" className="mb-4">{error}</Alert>}
@@ -139,6 +139,7 @@ export function CartPage() {
             <p className="mt-1 text-xs text-slate-500">Payment method: Cash on Delivery (COD)</p>
 
             <form onSubmit={handleCheckout} className="mt-5 space-y-4">
+              {user?.user_metadata?.showcase==='petopia-fyp-v1'&&<button type="button" className="text-sm font-semibold text-blue-700" onClick={()=>setCoupon('PAWS10')}>Apply PAWS10 · 10% off</button>}
               <Field label="Coupon (optional)"><Input value={coupon} onChange={e=>setCoupon(e.target.value)} maxLength={24}/></Field><p className="text-xs">Discounts apply at checkout. Each shop ships separately.</p><Field label="Delivery address" required>
                 <Textarea
                   required
@@ -180,7 +181,7 @@ const [version,reload]=useState(0)
   return (
     <div>
       <PageHeader title="My Orders" subtitle="Track deliveries and review your purchases." />
-      {state?.orderId && <Alert tone="success" className="mb-4">Order placed. Pay in cash on delivery.</Alert>}
+      {state?.orderId && <Alert tone="success" className="mb-4">Demo order placed. No payment or delivery required.</Alert>}
       {error && <Alert tone="error" className="mb-4">{error}</Alert>}
 
       {loading ? (

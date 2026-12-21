@@ -133,12 +133,12 @@ export function HomePage() {
               {featured.map((product) => (
                 <Link key={product.id} to={`/marketplace/${product.id}`}>
                   <Card className="h-full overflow-hidden p-0 transition hover:border-blue-300">
-                    <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                    <div className="aspect-square w-full overflow-hidden bg-slate-100">
                       {product.image_url ? (
                         <img
                           src={product.image_url}
                           alt={product.name}
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-contain"
                         />
                       ) : (
                         <ProductImagePlaceholder name={product.name} />

@@ -1,7 +1,7 @@
 name: petopia_mobile
 description: Petopia — AI-Powered Pet Nutrition & Organic Pet Marketplace (Flutter FYP App)
 publish_to: 'none'
-version: 2.0.0+4
+version: 2.0.1+5
 
 environment:
   sdk: '^3.12.0'

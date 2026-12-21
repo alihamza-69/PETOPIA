@@ -87,7 +87,7 @@ try {
       await page.getByLabel('Delivery address').fill('Local test address')
       await button('Place COD Order').click()
       await check(page, '/owner/orders')
-      await page.getByText('Order placed. Pay in cash on delivery.').waitFor()
+      await page.getByText('Demo order placed. No payment or delivery required.').waitFor()
       await page.getByText('Local test address', {exact: false}).first().waitFor()
       await page.goto('/owner/recommendations')
       await button('Generate Recommendations').click()

@@ -293,20 +293,21 @@ export function MarketplacePage() {
               <Card key={product.id} className="flex flex-col overflow-hidden p-0">
                 <Link
                   to={`/marketplace/${product.id}`}
-                  className="aspect-[4/3] w-full overflow-hidden bg-slate-100"
+                  className="aspect-square w-full overflow-hidden bg-slate-100"
                 >
                   {product.image_url ? (
                     <img
                       loading="lazy"
                       src={product.image_url}
                       alt={product.name}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain transition duration-300 hover:scale-105"
                     />
                   ) : (
                     <ProductImagePlaceholder name={product.name} />
                   )}
                 </Link>
                 <div className="flex flex-1 flex-col p-4">
+                  <p className="mb-2 text-xs font-semibold text-slate-500">{product.vendor_profiles?.business_name} {product.pack_grams ? ' · '+product.pack_grams+' g' : ''}</p>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-medium text-blue-600">
                       {product.categories?.name ?? 'Category'}
@@ -452,7 +453,7 @@ export function ProductDetailsPage() {
         <div>
           <div className="aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
             {product.image_url ? (
-              <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" />
+              <img src={product.image_url} alt={product.name} className="h-full w-full object-contain" />
             ) : (
               <ProductImagePlaceholder name={product.name} />
             )}

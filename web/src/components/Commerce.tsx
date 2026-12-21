@@ -66,7 +66,7 @@ export function Reviews({ product: p }: { product: Product }) {
     <div className="kit mt-6">
       <section className="panel">
         <h2>
-          Verified reviews{' '}
+          {p.id.startsWith('dec02126-') ? 'Demo reviews' : 'Verified reviews'}{' '}
           {data.length > 0 &&
             ' · ' + (data.reduce((s, x) => s + x.rating, 0) / data.length).toFixed(1) + ' / 5'}
         </h2>
@@ -106,13 +106,11 @@ export function Reviews({ product: p }: { product: Product }) {
                 submit={(f) =>
                   act(() =>
                     read(
-                      db
-                        .from('product_reviews')
-                        .insert({
-                          product_id: p.id,
-                          rating: Number(field(f, 'rating')),
-                          body: field(f, 'body'),
-                        }),
+                      db.from('product_reviews').insert({
+                        product_id: p.id,
+                        rating: Number(field(f, 'rating')),
+                        body: field(f, 'body'),
+                      }),
                     ),
                   )
                 }
