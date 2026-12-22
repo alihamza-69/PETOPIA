@@ -125,7 +125,6 @@ export function PublicLayout() {
       </header>
 
       <main className="flex-1 bg-slate-50">
-        <p className="bg-blue-50 text-blue-700 px-4 py-2 text-center text-xs font-semibold">FYP demo · Sample shops, reviews and bookings. No real payments or deliveries.</p>
         <Outlet />
       </main>
 
