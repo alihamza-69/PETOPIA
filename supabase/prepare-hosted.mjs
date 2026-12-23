@@ -16,6 +16,7 @@ const ids = [
   '20261221150200',
   '20261221150300',
   '20261221234500',
+  '20261222230000',
 ]
 const input = new URL('migrations/', import.meta.url)
 const files = readdirSync(input)

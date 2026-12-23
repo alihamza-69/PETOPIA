@@ -1,0 +1,81 @@
+.stays {
+  overflow-wrap: anywhere;
+}
+.stays :is(h3, b) {
+  font-weight: 750;
+}
+.stays :is(form, details[open] > p, .stay-task) {
+  margin-top: 0.8rem;
+}
+.stays :is(input, textarea, select) {
+  max-width: 100%;
+}
+.stays :is(form, section, label, details, .tiles > *) {
+  min-width: 0;
+}
+.stays .service-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.stays .service-card > svg {
+  background: #ddf3e9;
+  color: #075248;
+  padding: 10px;
+  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+}
+.stays .service-card > :last-child {
+  margin-top: auto;
+}
+.stays details {
+  width: 100%;
+}
+.stays summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.stays .service-card > a:has(img) {
+  width: 100%;
+}
+.stay-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+}
+.stay-tag,
+.stay-alert {
+  font-size: 0.84rem;
+  border-radius: 10px;
+  background: #ddf3e9;
+  color: #075248;
+  font-weight: 650;
+  padding: 0.35rem 0.65rem;
+}
+.stay-alert {
+  background: #fff1ce;
+  color: #784312;
+  padding: 0.7rem;
+  margin: 0.5rem 0;
+}
+.stay-photo {
+  display: block;
+  border-radius: 16px;
+  object-fit: cover;
+  aspect-ratio: 3/2;
+  width: 100%;
+  max-height: 270px;
+}
+.stay-task {
+  border-top: 1px solid var(--line);
+  padding-top: 0.8rem;
+}
+.stay-task .stay-photo {
+  max-width: 300px;
+  margin-top: 0.5rem;
+}
+.stays input[type='file'] {
+  font-size: 0.78rem;
+}

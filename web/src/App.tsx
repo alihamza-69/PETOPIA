@@ -32,6 +32,8 @@ import {
   AdminVendorsPage,
 } from './pages/admin/AdminPages'
 
+import { Services, Applications } from './pages/Services'
+import { Boarding } from './pages/Boarding'
 import Research from './pages/Research'
 import { Care } from './pages/Care'
 import { Community, Visits } from './pages/Network'
@@ -96,6 +98,7 @@ export function App() {
             >
               <Route path="visits" element={<Visits />} />
               <Route path="community" element={<Community />} />
+              <Route path="stays" element={<Boarding />} />
               <Route path="care" element={<Care />} />
               <Route path="scan" element={<Scanner />} />
               <Route index element={<OwnerDashboard />} />
@@ -118,7 +121,9 @@ export function App() {
               <Route path="visits" element={<Visits />} />
               <Route path="community" element={<Community />} />
               <Route path="insights" element={<Operations />} />
-              <Route index element={<VendorDashboard />} />
+              <Route index element={<Services />} />
+              <Route path="store" element={<VendorDashboard />} />
+              <Route path="stays" element={<Boarding />} />
               <Route path="profile" element={<VendorProfilePage />} />
               <Route path="products" element={<VendorProductsPage />} />
               <Route path="orders" element={<VendorOrdersPage />} />
@@ -137,6 +142,8 @@ export function App() {
               <Route path="community" element={<Community />} />
               <Route path="insights" element={<Operations />} />
               <Route index element={<AdminDashboard />} />
+              <Route path="applications" element={<Applications />} />
+              <Route path="stays" element={<Boarding />} />
               <Route path="products" element={<AdminProductsPage />} />
               <Route path="vendors" element={<AdminVendorsPage />} />
               <Route path="categories" element={<AdminCategoriesPage />} />

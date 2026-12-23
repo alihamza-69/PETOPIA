@@ -81,6 +81,11 @@ export function OwnerDashboard() {
         </Link>
       </div>
 
+      <Link to="/owner/stays" className="panel flow mt-5 justify-between">
+        <div><h2 className="font-semibold text-slate-900">Pet stays</h2>
+        <p className="text-sm text-slate-600">Find a home for your pet while you travel or check the latest care updates.</p></div>
+        <strong className="text-blue-700">Explore stays →</strong>
+      </Link>
       <Link to="/owner/care">
         <CareSummary />
       </Link>

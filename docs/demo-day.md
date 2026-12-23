@@ -6,6 +6,19 @@ Use fictional accounts and sample addresses. Orders do not trigger payments, shi
 
 Open the [marketplace](https://petopia-sandy.vercel.app/marketplace) and [login](https://petopia-sandy.vercel.app/login) in separate browser profiles. Sign in as Ayesha Malik, Umar Sabir and the administrator. Use another profile for the veterinarian. Ordinary tabs share a login. Keep a connection available for Supabase and the browser OCR model.
 
+## Petopia Stay and provider applications
+
+Use separate browser profiles for these fictional accounts. The same email/password login serves every role.
+
+- **Ayesha Malik** can open Pet stays → My stays to see Luna at Willow Cat Lodge. Use dates after her current stay for a fresh booking. Choose a pet without an overlapping reservation for a same-day handover.
+- **Umar Sabir** can open My services to switch between the Pawloom shop and Willow Cat Lodge. Open Pet hosting for the calendar, incoming requests, daily updates, label checks and pickup.
+- **Zoya Shah** signs in as a vendor with clinic access. Her clinic, slots and patient appointments stay linked to the same login.
+- **Admin** can open Service applications, expand The Nook or Harbour Paws Clinic and inspect the fictional documents. Review store applications in Vendors. A decision changes the shared demonstration. Use Boarding & reports for complaints.
+
+For a new reservation use today's date in Pakistan and a pickup one or more nights later. In separate sessions, refresh after each action. Host accepts and chooses Pet received. Owner chooses Confirm handover. Host posts a meal, activity or photo update and then selects Ready for pickup. Owner selects Pet received back only after pickup. The app records confirmations. No OTP, SMS, real payments or government checks are used.
+
+An unresolved complaint holds simulated payment after pickup. Admin can refund the owner or resolve the issue. In-app task reminders run every five minutes on the hosted database for updates more than 30 minutes overdue. A late update is not proof that care was missed.
+
 ## Suggested six-minute sequence
 
 | Time | Account | Show |

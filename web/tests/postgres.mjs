@@ -28,6 +28,7 @@ for (const file of [
   'seed.sql',
   'tests/rls_and_rpc_tests.sql',
   'tests/workspace.sql',
+  'tests/boarding.sql',
 ]) {
   console.log(file)
   await run(
@@ -39,13 +40,19 @@ await run(`
 do $$
 declare ids uuid[]:='{}'; k uuid;
 begin
- for i in 1..13 loop
+ for i in 1..16 loop
   k:=gen_random_uuid(); ids:=array_append(ids,k);
-  insert into auth.users(id,email,raw_user_meta_data)values(k,'showcase.local.'||i||'@example.com',jsonb_build_object('role',case when i<7 then 'owner' else 'vendor' end,'showcase','petopia-fyp-v1'));
+  insert into auth.users(id,email,raw_user_meta_data)values(k,'showcase.local.'||i||'@example.com',jsonb_build_object('role',case when i<4 or i>13 then 'owner' else 'vendor' end,'showcase','petopia-fyp-v1'));
  end loop;
  perform set_config('petopia.demo_ids',ids::text,false);
 end $$;`)
 await run(readFileSync(new URL('demo/showcase.sql', root), 'utf8'))
+await run(readFileSync(new URL('demo/services.sql', root), 'utf8'))
+await run(`do $$ begin
+ if exists(select 1 from vet_profiles v join profiles p using(id) where p.role<>'vendor')
+ or exists(select 1 from pets t join profiles p on p.id=t.owner_id where p.role<>'owner')
+ or (select count(*) from stays)<>9 then raise exception 'Unexpected service fixture';end if;
+end $$;`)
 const { rows } = await db.query(
   "select (select count(*) from products where approval_status=\'approved\') as products,(select count(*) from orders) as orders,(select count(*) from pets) as pets",
 )

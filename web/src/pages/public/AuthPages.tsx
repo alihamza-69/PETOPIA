@@ -84,7 +84,7 @@ function AccountForm({ creating }: { creating: boolean }) {
     const from = state?.from
     const returning = typeof from === 'string' && from.startsWith(home + '/')
     const onboarding = creating && profile?.role === 'vendor'
-    return <Navigate replace to={returning ? from : onboarding ? '/vendor/profile' : home} />
+    return <Navigate replace to={onboarding ? '/vendor' : returning ? from : home} />
   }
 
   async function submit(e: FormEvent) {
@@ -132,7 +132,7 @@ function AccountForm({ creating }: { creating: boolean }) {
                   <button key={type} type="button" aria-pressed={role === type}
                     onClick={() => setRole(type)}
                     className="rounded-lg py-2.5 text-sm font-semibold text-slate-600 aria-pressed:bg-white aria-pressed:text-blue-700 aria-pressed:shadow-sm">
-                    {type === 'owner' ? 'Pet owner' : 'Vendor'}
+                    {type === 'owner' ? 'Pet owner' : 'Vendor / Services'}
                   </button>
                 ))}
               </div>

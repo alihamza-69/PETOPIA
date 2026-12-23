@@ -5,6 +5,7 @@ set local timezone='Asia/Karachi';
 do $demo$
 declare
  u uuid[]:=current_setting('petopia.demo_ids')::uuid[];
+ vets uuid[]:=u[4:6];
  shops uuid[]:='{}'; animals uuid[]:='{}'; foods uuid[]:='{}';
  names text[]:=array['Pawloom','Purrvale','Tails & Tide','Nibblefolk','Little Meadow','Mellow Bowl','Bark & Bloom'];
  towns text[]:=array['Islamabad','Lahore','Karachi','Rawalpindi','Islamabad','Lahore','Peshawar'];
@@ -22,10 +23,12 @@ declare
  dt timestamptz; stamp timestamptz:=now(); pt text; dayno int; idx int; ct int;
  phases text[]:=array['Pending','Confirmed','Processing','Shipped','Delivered'];
 begin
- if cardinality(u)<>13 or (select count(distinct id) from auth.users where id=any(u) and raw_user_meta_data->>'showcase'='petopia-fyp-v1' and email like 'showcase.%@example.com')<>13
- or (select count(*) from profiles where (id=any(u[1:6]) and role='owner') or (id=any(u[7:13]) and role='vendor'))<>13
+ if cardinality(u)<>16 or (select count(distinct id) from auth.users where id=any(u) and raw_user_meta_data->>'showcase'='petopia-fyp-v1' and email like 'showcase.%@example.com')<>16
+ or (select count(*) from profiles where (id=any(u[1:3]||u[14:16]) and role='owner') or (id=any(u[4:13]) and role='vendor'))<>16
  then raise exception 'Demo accounts missing or not verified';end if;
  if exists(select 1 from vendor_profiles where user_id=any(u)) or exists(select 1 from pets where owner_id=any(u)) then raise exception 'Showcase already initialized';end if;
+ -- Map the three extra customer accounts to the second half of the owner dataset.
+ u[4:6]:=u[14:16];
  for i in 1..13 loop
  update profiles set phone='0300-00000'||lpad(i::text,2,'0'),avatar_url=base||'pet-'||(1+(i-1)%8)||'.jpg' where id=u[i];
  end loop;
@@ -111,12 +114,12 @@ begin
  end loop;
  insert into notifications(recipient,message)values(u[i+6],'New COD order · ready for confirmation'),(u[i+6],'Inventory alert · one item has only 4 packs left'),(u[i+6],'Review requested for the twin pack');
  end loop;
- -- Clinic access is attached to owner profiles, with a separate application for approval.
+ -- Clinic operations belong to dedicated vendor accounts.
  for i in 1..3 loop
- insert into vet_profiles(id,clinic,city,specialty,fee,approved)values(u[3+i],(array['Hillside Pet Clinic','Canal Road Animal Care','Harbour Paws Clinic'])[i],towns[i],(array['Cat and dog wellness','Routine checkups and follow-ups','New pet consultations'])[i],1200+300*i,i<3);
+ insert into vet_profiles(id,clinic,city,specialty,fee,approved)values(vets[i],(array['Hillside Pet Clinic','Canal Road Animal Care','Harbour Paws Clinic'])[i],towns[i],(array['Cat and dog wellness','Routine checkups and follow-ups','New pet consultations'])[i],1200+300*i,i<3);
  if i<3 then
  for j in 1..14 loop
- insert into appointment_slots(vet_id,starts_at)values(u[3+i],(current_date+case when j<=3 then j-12 else j-3 end)+time '11:00'+i*interval '1 hour')returning id into sid;
+ insert into appointment_slots(vet_id,starts_at)values(vets[i],(current_date+case when j<=3 then j-12 else j-3 end)+time '11:00'+i*interval '1 hour')returning id into sid;
  if j<=6 then
  idx:=(case when i=1 then (array[1,3,5,2,3,6]) else (array[2,4,6,1,4,5]) end)[j];
  insert into appointments(slot_id,owner_id,pet_id,reason,status)values(sid,u[idx],animals[2*idx-(i%2)],(array['Wellness review','Weight chart review','New pet visit','Routine follow-up','Vaccination card review','General checkup'])[j],case when j<=3 then 'Completed' when j=4 then 'Confirmed' else 'Requested' end);

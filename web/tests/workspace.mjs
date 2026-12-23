@@ -50,7 +50,7 @@ try {
       'research',
       'owner/care',
       'owner/scan',
-      'owner/visits',
+      'owner/visits', 'owner/stays', 'vendor', 'vendor/stays', 'admin/applications','admin/stays',
       'owner/community',
       'marketplace',
       'vendor/insights',

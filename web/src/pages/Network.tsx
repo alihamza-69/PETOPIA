@@ -22,7 +22,8 @@ type Visit = {
 }
 type Directory = { vets: Vet[]; slots: Slot[]; history: Visit[]; pets: { id: string; name: string }[] }
 export function Visits() {
-  const admin = useAuth().profile?.role === 'admin'
+  const role = useAuth().profile?.role
+  const admin = role === 'admin'
   const { uid, data, act, busy, status, reload } = useWorkspace<Directory>(
     { vets: [], slots: [], history: [], pets: [] },
     async (uid) => ({
@@ -32,7 +33,7 @@ export function Visits() {
       pets: (await read(db.from('pets').select('id,name').eq('owner_id', uid))) || [],
     }),
   )
-  const mine = data.vets.find((v) => v.id === uid)
+  const mine = role === 'vendor' ? data.vets.find((v) => v.id === uid) : undefined
   const change = (id: string, status: string) =>
     act(() => read(db.from('appointments').update({ status }).eq('id', id).select().single()))
   return (
@@ -45,21 +46,7 @@ export function Visits() {
       </div>
       <p>Demo schedules only. These bookings do not reserve a real consultation.</p>
       {status}
-      {admin &&
-        data.vets
-          .filter((v) => !v.approved)
-          .map((v) => (
-            <section className="panel flow" key={v.id}>
-              {v.clinic} · {v.city} · {v.specialty} · {v.id}
-              <button
-                onClick={() =>
-                  act(() => read(db.from('vet_profiles').update({ approved: true }).eq('id', v.id)))
-                }
-              >
-                Approve clinic
-              </button>
-            </section>
-          ))}
+      {admin && <Link className="action" to="/admin/applications">Review service applications</Link>}
       {mine?.approved ? (
         <section className="panel">
           <h2>{mine.clinic}</h2>
@@ -82,45 +69,10 @@ export function Visits() {
             </label>
           </Form>
         </section>
-      ) : mine ? (
-        <p>Clinic approval pending</p>
-      ) : (
-        <details className="panel">
-          <summary>Register as a veterinarian</summary>
-          <Form
-            busy={busy}
-            label="Submit for approval"
-            submit={(f) =>
-              act(() =>
-                read(
-                  db.from('vet_profiles').insert({
-                    clinic: field(f, 'clinic'),
-                    city: field(f, 'city'),
-                    specialty: field(f, 'specialty'),
-                    fee: Number(field(f, 'fee')),
-                  }),
-                ),
-              )
-            }
-          >
-            {['clinic', 'city', 'specialty', 'fee'].map((k) => (
-              <label className="capitalize" key={k}>
-                {k}
-                <input
-                  name={k}
-                  type={k === 'fee' ? 'number' : 'text'}
-                  required
-                  min={0}
-                  maxLength={100}
-                />
-              </label>
-            ))}
-          </Form>
-        </details>
-      )}
+      ) : role === 'vendor' ? <Link className="action" to="/vendor">Check clinic application</Link> : null}
       <div className="tiles">
         {data.vets
-          .filter((v) => v.approved)
+          .filter((v) => v.approved && (role !== 'vendor' || v.id === uid))
           .map((v) => {
             const slots = data.slots.filter((s) => s.vet_id === v.id)
             return (
@@ -131,7 +83,7 @@ export function Visits() {
                 </p>
                 {!slots.length ? (
                   <small>No open slots</small>
-                ) : v.id === uid ? (
+                ) : role !== 'owner' ? (
                   slots.map((s) => <p key={s.id}>{new Date(s.starts_at).toLocaleString()}</p>)
                 ) : !data.pets.length ? (
                   <Link to="/owner/pets">Add a pet to book</Link>

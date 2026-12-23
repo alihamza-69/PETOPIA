@@ -1,4 +1,4 @@
-import { Inbox, Bulletin } from '../components/Workspace'
+import { Inbox, Bulletin, useWorkspace, read, db } from '../components/Workspace'
 import { ThemeSwitch } from '../components/ThemeSwitch'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
@@ -25,6 +25,9 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 const icons: Record<string, LucideIcon> = {
+  stays: PawPrint,
+  applications: Users,
+  store: Store,
   care: HeartPulse,
   scan: ScanLine,
   community: MessagesSquare,
@@ -59,6 +62,7 @@ interface NavItem {
 
 const OWNER_NAV: NavItem[] = [
   { to: '/owner', label: 'Overview', end: true },
+  { to: '/owner/stays', label: 'Pet stays' },
   { to: '/owner/care', label: 'Care journal' },
   { to: '/owner/scan', label: 'Label scanner & assistant' },
   { to: '/owner/visits', label: 'Vet appointments' },
@@ -72,7 +76,9 @@ const OWNER_NAV: NavItem[] = [
 ]
 
 const VENDOR_NAV: NavItem[] = [
-  { to: '/vendor', label: 'Overview', end: true },
+  { to: '/vendor', label: 'My Services', end: true },
+  { to: '/vendor/stays', label: 'Pet hosting' },
+  { to: '/vendor/store', label: 'Store overview' },
   { to: '/vendor/insights', label: 'Insights & operations' },
   { to: '/vendor/visits', label: 'Vet appointments' },
   { to: '/vendor/community', label: 'Community' },
@@ -83,6 +89,8 @@ const VENDOR_NAV: NavItem[] = [
 
 const ADMIN_NAV: NavItem[] = [
   { to: '/admin', label: 'Overview', end: true },
+  { to: '/admin/applications', label: 'Service applications' },
+  { to: '/admin/stays', label: 'Boarding & reports' },
   { to: '/admin/insights', label: 'Insights & operations' },
   { to: '/admin/visits', label: 'Vet appointments' },
   { to: '/admin/community', label: 'Community' },
@@ -101,8 +109,21 @@ export function DashboardLayout() {
   const [logoutFailed, setLogoutFailed] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
+  const { data: services } = useWorkspace<string[]>([], async (uid) => {
+    if (profile?.role !== 'vendor') return []
+    const [shop, apps] = await Promise.all([
+      read(db.from('vendor_profiles').select('id').eq('user_id', uid).maybeSingle()),
+      read<{kind:string}[]>(db.from('service_applications').select('kind').eq('provider',uid).eq('status','Approved')),
+    ])
+    return [...(shop ? ['store'] : []), ...(apps || []).map(a=>a.kind)]
+  }, profile?.role)
+  const vendorItems = VENDOR_NAV.filter(({to}) => {
+    if (to === '/vendor/stays') return services.includes('host')
+    if (to === '/vendor/visits') return services.includes('vet')
+    return ['/vendor','/vendor/community'].includes(to) || services.includes('store')
+  })
   const navItems =
-    profile?.role === 'admin' ? ADMIN_NAV : profile?.role === 'vendor' ? VENDOR_NAV : OWNER_NAV
+    profile?.role === 'admin' ? ADMIN_NAV : profile?.role === 'vendor' ? vendorItems : OWNER_NAV
 
   const handleSignOut = async () => {
     setSigningOut(true)

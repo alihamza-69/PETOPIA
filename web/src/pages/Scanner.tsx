@@ -1,3 +1,4 @@
+import { extractLabel, labelMatches } from '../services/label'
 import { useAuth } from '../context/AuthContext'
 import { useState } from 'react'
 import { db, read, useWorkspace, Form, field, day } from '../components/Workspace'
@@ -34,21 +35,13 @@ export function Scanner() {
     .split(/[,;/\n]+/)
     .map((t) => t.trim())
     .filter((t) => t.length > 1 && !['none', 'nil', 'no allergies'].includes(t))
-  const matches = allergies.filter((a) => text.toLowerCase().includes(a))
+  const matches = labelMatches(pet.allergies,text)
   async function scan(file: File) {
     check(false)
     setText('')
     say('')
-    if (file.size > 8 * 1024 * 1024) throw Error('Choose an image under 8 MB.')
-    const { createWorker } = await import('tesseract.js')
-    const worker = await createWorker('eng')
-    try {
-      const result = await worker.recognize(file)
-      setText(result.data.text.slice(0, 4000))
-      say('Review the extracted text and correct any errors.')
-    } finally {
-      await worker.terminate()
-    }
+    setText(await extractLabel(file))
+    say('Review the extracted text and correct any errors.')
   }
   async function answer(q: string) {
     if (/food|recommend|suggest|kibble/i.test(q)) {
