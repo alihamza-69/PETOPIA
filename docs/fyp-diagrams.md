@@ -127,4 +127,78 @@ sequenceDiagram
   end
 ```
 
+## Vendor services and review
+
+The web app uses one vendor login. A vendor may offer several services at once.
+
+```mermaid
+flowchart TD
+  V[Vendor signs in] --> S[My services]
+  S --> Store[Pet store]
+  Store --> Shop[Existing store review]
+  S --> Clinic[Vet clinic]
+  S --> Host[Pet hosting]
+  Clinic --> Files[Submit private review files]
+  Host --> Files
+  Files --> Pending[Admin reviews one service]
+  Pending -->|Changes requested or rejected| Edit[Revise application]
+  Edit --> Files
+  Pending -->|Approved| A{Which service?}
+  A -->|Vet| Slots[Publish appointment slots]
+  A -->|Host| Calendar[Open boarding calendar]
+  A -->|Admin suspends| Closed[Block new requests]
+  Closed -->|Admin restores approval| A
+```
+
+## Boarding handover
+
+The owner physically leaves the pet with the host and returns later to collect it. Each person confirms from their own account. These actions record a handover without SMS or OTP.
+
+```mermaid
+sequenceDiagram
+  actor Owner
+  participant App as Petopia
+  actor Host
+  actor Admin
+  Owner->>App: Select pet, dates and instructions
+  App->>Host: Requested
+  Host->>App: Accept
+  App->>App: Recheck space for every night
+  alt Capacity unavailable
+    App-->>Host: Cannot confirm these dates
+  else Room available
+    App-->>Owner: Confirmed, simulated payment held
+    Host->>App: Pet received
+    Owner->>App: Confirm handover
+    App->>App: Active, create three tasks per night
+    loop Each booked night
+      Host->>App: Meal, activity and photo updates
+      App-->>Owner: Progress and timestamp
+      opt A task is over 30 minutes late
+        App-->>Host: Update overdue
+        App-->>Owner: Update overdue
+      end
+    end
+    opt Trip extended during active stay
+      Owner->>App: Request later pickup
+      Host->>App: Approve or decline
+      App->>App: Only on approval, recheck dates and add nights
+    end
+    opt Owner or host reports an issue before return
+      App-->>Admin: Review in Boarding and reports
+    end
+    Host->>App: Ready for pickup
+    Owner->>App: Pet received back
+    alt Report still open
+      App-->>Admin: Completed with payment held
+      Admin->>App: Resolve or refund
+    else No report open
+      App->>App: Release held payment, preserve earlier refunds
+    end
+    Owner->>App: Rate completed stay once
+  end
+```
+
+Either participant can cancel a requested or confirmed stay with no open report. A cancelled booking does not consume capacity. A host cannot finish pickup on behalf of the owner.
+
 See the [release guide](petopia-2.md) for deployment, testing and evaluation limitations.
